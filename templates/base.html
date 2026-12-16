@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Organizador Inteligente de Estudos{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+    {% block header %}{% endblock %}
+
+    <main id="conteudo-principal" class="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>Organizador Inteligente de Estudos com IA</p>
+        </div>
+    </footer>
+
+    <dialog id="confirmDialog" class="modal-dialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogDesc">
+        <div class="modal-card">
+            <h2 id="confirmDialogTitle" class="modal-title">Confirmar ação</h2>
+            <p id="confirmDialogDesc" class="modal-desc"></p>
+            <div class="modal-actions">
+                <button type="button" id="confirmCancelBtn" class="btn btn-secondary">Cancelar</button>
+                <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirmar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Área do Estudante | Organizador Inteligente de Estudos{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <div class="container nav-bar">
+        <span class="brand-title">Organizador de Estudos</span>
+        <nav aria-label="Navegação do estudante" class="nav-actions">
+            <span class="user-greeting">Olá, <strong>{{ nome }}</strong></span>
+            <button type="button" class="btn btn-sm btn-header-logout" data-logout-btn>Sair</button>
+        </nav>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="container container-narrow">
+    <h1>Área do Estudante</h1>
+
+    <div id="studentFeedback" class="alert-region" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="headingCriarPlano">
+        <h2 id="headingCriarPlano">Criar novo plano de estudos com IA</h2>
+        <form id="formPlano" novalidate>
+            <div class="form-group">
+                <label for="materia">Matéria ou tecnologia</label>
+                <input type="text"
+                       id="materia"
+                       name="materia"
+                       class="form-control"
+                       placeholder="Ex: Python, Banco de Dados, Cálculo I"
+                       aria-describedby="materiaError"
+                       aria-invalid="false"
+                       required>
+                <p id="materiaError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="objetivo">Qual é o seu objetivo?</label>
+                <input type="text"
+                       id="objetivo"
+                       name="objetivo"
+                       class="form-control"
+                       placeholder="Ex: Passar na prova final, dominar os fundamentos"
+                       aria-describedby="objetivoError"
+                       aria-invalid="false"
+                       required>
+                <p id="objetivoError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="horas">Horas disponíveis na semana</label>
+                <input type="number"
+                       id="horas"
+                       name="horas"
+                       class="form-control"
+                       min="1"
+                       max="60"
+                       step="1"
+                       placeholder="Ex: 8"
+                       aria-describedby="horasHint horasError"
+                       aria-invalid="false"
+                       required>
+                <p id="horasHint" class="form-hint">Informe um valor entre 1 e 60 horas semanais.</p>
+                <p id="horasError" class="field-error"></p>
+            </div>
+
+            <button type="submit" id="btnGerar" class="btn btn-primary btn-block">
+                Gerar cronograma
+            </button>
+        </form>
+
+        <section id="areaResultado" class="result-panel" aria-labelledby="resultadoHeading" aria-live="polite" hidden>
+            <h3 id="resultadoHeading">Seu cronograma personalizado</h3>
+            <div id="conteudoResultado"></div>
+        </section>
+    </section>
+
+    <section class="card" aria-labelledby="headingHistorico">
+        <h2 id="headingHistorico">Meus planos salvos</h2>
+        <div id="listaHistorico" aria-live="polite">
+            <p class="form-hint">Carregando seus planos...</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const app = window.EstudosApp;
+    const feedback = document.getElementById("studentFeedback");
+    const formPlano = document.getElementById("formPlano");
+    const materiaInput = document.getElementById("materia");
+    const materiaError = document.getElementById("materiaError");
+    const objetivoInput = document.getElementById("objetivo");
+    const objetivoError = document.getElementById("objetivoError");
+    const horasInput = document.getElementById("horas");
+    const horasError = document.getElementById("horasError");
+    const btnGerar = document.getElementById("btnGerar");
+    const areaResultado = document.getElementById("areaResultado");
+    const conteudoResultado = document.getElementById("conteudoResultado");
+    const listaHistorico = document.getElementById("listaHistorico");
+
+    materiaInput.addEventListener("input", () => app.clearFieldError(materiaInput, materiaError));
+    objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
+    horasInput.addEventListener("input", () => app.clearFieldError(horasInput, horasError));
+
+    async function fetchPlanos() {
+        let res = await app.apiFetch("/api/planos");
+        if (!res.ok && res.status === 404) {
+            res = await app.apiFetch("/historico");
+        }
+        return res;
+    }
+
+    async function excluirPlano(plano, btn) {
+        const confirmado = await app.confirmAction({
+            title: "Excluir plano de estudos",
+            message: `Tem certeza que deseja excluir o plano de "${plano.materia}"? Esta ação não pode ser desfeita.`,
+            confirmLabel: "Excluir plano"
+        });
+        if (!confirmado) return;
+
+        app.setButtonLoading(btn, true, "Excluindo...", "Excluir");
+        const res = await app.apiFetch(`/api/planos/${plano.id}`, { method: "DELETE" });
+        app.setButtonLoading(btn, false, "Excluindo...", "Excluir");
+
+        if (res.ok) {
+            app.showBanner(feedback, "Plano de estudos excluído com sucesso.", "success");
+            await carregarHistorico();
+        } else {
+            app.showBanner(feedback, res.error || "Não foi possível excluir o plano.", "error");
+        }
+    }
+
+    async function carregarHistorico() {
+        app.clearElement(listaHistorico);
+        listaHistorico.appendChild(app.el("p", { className: "form-hint", text: "Carregando seus planos..." }));
+
+        const res = await fetchPlanos();
+        app.clearElement(listaHistorico);
+
+        if (!res.ok) {
+            const erroBox = app.el("div", { className: "empty-state" }, [
+                app.el("p", { text: res.error || "Não foi possível carregar seu histórico de planos." }),
+                app.el("button", {
+                    type: "button",
+                    className: "btn btn-secondary btn-sm",
+                    text: "Tentar novamente",
+                    on: { click: carregarHistorico }
+                })
+            ]);
+            listaHistorico.appendChild(erroBox);
+            return;
+        }
+
+        const planos = Array.isArray(res.data) ? res.data : (res.data && Array.isArray(res.data.planos) ? res.data.planos : []);
+
+        if (planos.length === 0) {
+            const vazio = app.el("div", { className: "empty-state" }, [
+                app.el("p", { text: "Você ainda não criou nenhum plano de estudos." }),
+                app.el("p", { className: "form-hint", text: "Preencha o formulário acima com sua matéria, objetivo e horas semanais para gerar seu primeiro cronograma." })
+            ]);
+            listaHistorico.appendChild(vazio);
+            return;
+        }
+
+        const list = app.el("div", { className: "history-list" });
+        for (const p of planos) {
+            const item = app.el("article", { className: "history-item" });
+            const top = app.el("div", { className: "history-item-top" });
+
+            const meta = app.el("div", { className: "history-meta" }, [
+                app.el("div", { className: "history-title-row" }, [
+                    app.el("h3", { className: "history-subject", text: p.materia }),
+                    app.el("span", { className: "badge badge-brand", text: `${p.horas_disponiveis}h/semana` })
+                ]),
+                app.el("p", { className: "history-goal", text: `Objetivo: ${p.objetivo}` })
+            ]);
+
+            const deleteBtn = app.el("button", {
+                className: "btn btn-sm btn-danger-outline",
+                text: "Excluir",
+                attrs: {
+                    type: "button",
+                    "aria-label": `Excluir plano de ${p.materia}`
+                }
+            });
+            deleteBtn.addEventListener("click", () => excluirPlano(p, deleteBtn));
+
+            top.appendChild(meta);
+            top.appendChild(deleteBtn);
+            item.appendChild(top);
+
+            const details = app.el("details", { className: "history-details" });
+            details.appendChild(app.el("summary", { text: "Ver cronograma completo" }));
+            const detailsBody = app.el("div", { className: "history-details-body" });
+            app.renderCronograma(detailsBody, p.cronograma_json || p.cronograma_ia || p.cronograma);
+            details.appendChild(detailsBody);
+
+            item.appendChild(details);
+            list.appendChild(item);
+        }
+
+        listaHistorico.appendChild(list);
+    }
+
+    formPlano.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        app.showBanner(feedback, "");
+
+        const materia = materiaInput.value.trim();
+        const objetivo = objetivoInput.value.trim();
+        const horasNum = Number(horasInput.value);
+        let firstInvalid = null;
+
+        if (!materia) {
+            app.setFieldError(materiaInput, materiaError, "Informe a matéria ou tecnologia que deseja estudar.");
+            firstInvalid = firstInvalid || materiaInput;
+        }
+        if (!objetivo) {
+            app.setFieldError(objetivoInput, objetivoError, "Informe qual é o seu objetivo com este estudo.");
+            firstInvalid = firstInvalid || objetivoInput;
+        }
+        if (!horasInput.value || !Number.isInteger(horasNum) || horasNum < 1 || horasNum > 60) {
+            app.setFieldError(horasInput, horasError, "Informe um número inteiro de horas entre 1 e 60.");
+            firstInvalid = firstInvalid || horasInput;
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+        }
+
+        app.setButtonLoading(btnGerar, true, "Gerando cronograma com IA...", "Gerar cronograma");
+        const res = await app.apiFetch("/gerar-plano", {
+            method: "POST",
+            body: JSON.stringify({ materia, objetivo, horas: horasNum })
+        });
+        app.setButtonLoading(btnGerar, false, "Gerando cronograma com IA...", "Gerar cronograma");
+
+        if (res.ok && res.data) {
+            app.renderCronograma(conteudoResultado, res.data.cronograma);
+            areaResultado.hidden = false;
+            app.showBanner(feedback, "Cronograma gerado e salvo no seu histórico!", "success");
+            await carregarHistorico();
+            return;
+        }
+
+        app.showBanner(feedback, res.error || "Não foi possível gerar o cronograma.", "error");
+    });
+
+    document.addEventListener("DOMContentLoaded", carregarHistorico);
+})();
+</script>
+{% endblock %}

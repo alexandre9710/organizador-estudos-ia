@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso | Organizador Inteligente de Estudos{% endblock %}
+{% block body_class %}auth-layout{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <div class="container nav-bar">
+        <span class="brand-title">Organizador Inteligente de Estudos</span>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="auth-card" aria-labelledby="authHeading">
+    <div class="auth-header">
+        <h1 id="authHeading">Acesse sua conta</h1>
+        <p class="auth-subtitle">Planeje seus estudos com cronogramas gerados por IA.</p>
+    </div>
+
+    <div id="authFeedback" class="alert-region" aria-live="polite"></div>
+
+    <div class="tabs" role="tablist" aria-label="Opções de acesso">
+        <button type="button"
+                id="tabLogin"
+                class="tab-btn"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panelLogin">
+            Entrar
+        </button>
+        <button type="button"
+                id="tabCadastro"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelCadastro"
+                tabindex="-1">
+            Criar conta
+        </button>
+    </div>
+
+    <div id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
+        <form id="formLogin" novalidate>
+            <div class="form-group">
+                <label for="loginEmail">E-mail ou usuário</label>
+                <input type="text"
+                       id="loginEmail"
+                       name="email"
+                       class="form-control"
+                       autocomplete="username"
+                       placeholder="seu@email.com"
+                       aria-describedby="loginEmailError"
+                       aria-invalid="false"
+                       required>
+                <p id="loginEmailError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="loginSenha">Senha</label>
+                <input type="password"
+                       id="loginSenha"
+                       name="senha"
+                       class="form-control"
+                       autocomplete="current-password"
+                       placeholder="Digite sua senha"
+                       aria-describedby="loginSenhaError"
+                       aria-invalid="false"
+                       required>
+                <p id="loginSenhaError" class="field-error"></p>
+            </div>
+
+            <button type="submit" id="btnLogin" class="btn btn-primary btn-block">
+                Acessar plataforma
+            </button>
+        </form>
+    </div>
+
+    <div id="panelCadastro" role="tabpanel" aria-labelledby="tabCadastro" hidden>
+        <form id="formCadastro" novalidate>
+            <div class="form-group">
+                <label for="cadNome">Nome completo</label>
+                <input type="text"
+                       id="cadNome"
+                       name="nome"
+                       class="form-control"
+                       autocomplete="name"
+                       placeholder="Ex: Maria Silva"
+                       aria-describedby="cadNomeError"
+                       aria-invalid="false"
+                       required>
+                <p id="cadNomeError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="cadEmail">E-mail</label>
+                <input type="email"
+                       id="cadEmail"
+                       name="email"
+                       class="form-control"
+                       autocomplete="email"
+                       placeholder="seu@email.com"
+                       aria-describedby="cadEmailError"
+                       aria-invalid="false"
+                       required>
+                <p id="cadEmailError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="cadSenha">Crie uma senha</label>
+                <input type="password"
+                       id="cadSenha"
+                       name="senha"
+                       class="form-control"
+                       autocomplete="new-password"
+                       minlength="8"
+                       placeholder="Mínimo de 8 caracteres"
+                       aria-describedby="cadSenhaHint cadSenhaError"
+                       aria-invalid="false"
+                       required>
+                <p id="cadSenhaHint" class="form-hint">Use pelo menos 8 caracteres.</p>
+                <p id="cadSenhaError" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <div class="lgpd-box">
+                    <input type="checkbox"
+                           id="aceiteLgpd"
+                           name="lgpd"
+                           aria-describedby="cadLgpdError"
+                           aria-invalid="false"
+                           required>
+                    <label for="aceiteLgpd" class="lgpd-label">
+                        Concordo com o tratamento dos meus dados pessoais (nome, e-mail e histórico de estudos) para geração personalizada de cronogramas, conforme a
+                        <button type="button" id="btnAbrirLgpd" class="link-btn">Política de Privacidade (LGPD)</button>.
+                    </label>
+                </div>
+                <p id="cadLgpdError" class="field-error"></p>
+            </div>
+
+            <button type="submit" id="btnCadastro" class="btn btn-primary btn-block">
+                Criar conta
+            </button>
+        </form>
+    </div>
+</section>
+
+<dialog id="modalLgpd" class="modal-dialog" aria-labelledby="lgpdTitle">
+    <div class="modal-card">
+        <h2 id="lgpdTitle" class="modal-title">Política de Privacidade e LGPD</h2>
+        <p class="modal-desc">Em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</strong>:</p>
+        <ul class="modal-list">
+            <li><strong>Finalidade:</strong> seu nome e e-mail são usados exclusivamente para autenticação e organização do seu histórico de planos de estudo.</li>
+            <li><strong>Segurança:</strong> sua senha é armazenada com hash criptográfico e não é compartilhada com terceiros.</li>
+            <li><strong>Direitos do titular:</strong> você pode excluir seus planos ou solicitar a exclusão da conta a qualquer momento.</li>
+        </ul>
+        <div class="modal-actions">
+            <button type="button" id="btnFecharLgpd" class="btn btn-primary">Entendi</button>
+        </div>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const app = window.EstudosApp;
+    const feedback = document.getElementById("authFeedback");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabCadastro = document.getElementById("tabCadastro");
+    const panelLogin = document.getElementById("panelLogin");
+    const panelCadastro = document.getElementById("panelCadastro");
+
+    const formLogin = document.getElementById("formLogin");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginEmailError = document.getElementById("loginEmailError");
+    const loginSenha = document.getElementById("loginSenha");
+    const loginSenhaError = document.getElementById("loginSenhaError");
+    const btnLogin = document.getElementById("btnLogin");
+
+    const formCadastro = document.getElementById("formCadastro");
+    const cadNome = document.getElementById("cadNome");
+    const cadNomeError = document.getElementById("cadNomeError");
+    const cadEmail = document.getElementById("cadEmail");
+    const cadEmailError = document.getElementById("cadEmailError");
+    const cadSenha = document.getElementById("cadSenha");
+    const cadSenhaError = document.getElementById("cadSenhaError");
+    const aceiteLgpd = document.getElementById("aceiteLgpd");
+    const cadLgpdError = document.getElementById("cadLgpdError");
+    const btnCadastro = document.getElementById("btnCadastro");
+
+    const modalLgpd = document.getElementById("modalLgpd");
+    const btnAbrirLgpd = document.getElementById("btnAbrirLgpd");
+    const btnFecharLgpd = document.getElementById("btnFecharLgpd");
+    let lastModalTrigger = null;
+
+    function ativarAba(aba, limparFeedback = true) {
+        if (limparFeedback) app.showBanner(feedback, "");
+        const isLogin = aba === "login";
+
+        tabLogin.setAttribute("aria-selected", isLogin ? "true" : "false");
+        tabLogin.tabIndex = isLogin ? 0 : -1;
+        panelLogin.hidden = !isLogin;
+
+        tabCadastro.setAttribute("aria-selected", isLogin ? "false" : "true");
+        tabCadastro.tabIndex = isLogin ? -1 : 0;
+        panelCadastro.hidden = isLogin;
+    }
+
+    tabLogin.addEventListener("click", () => ativarAba("login"));
+    tabCadastro.addEventListener("click", () => ativarAba("cadastro"));
+
+    [tabLogin, tabCadastro].forEach((tab) => {
+        tab.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+                e.preventDefault();
+                const nextTab = tab === tabLogin ? tabCadastro : tabLogin;
+                ativarAba(nextTab === tabLogin ? "login" : "cadastro");
+                nextTab.focus();
+            }
+        });
+    });
+
+    btnAbrirLgpd.addEventListener("click", () => {
+        lastModalTrigger = btnAbrirLgpd;
+        if (typeof modalLgpd.showModal === "function") {
+            modalLgpd.showModal();
+            btnFecharLgpd.focus();
+        }
+    });
+
+    function fecharModalLgpd() {
+        if (modalLgpd.open) modalLgpd.close();
+        if (lastModalTrigger) lastModalTrigger.focus();
+    }
+
+    btnFecharLgpd.addEventListener("click", fecharModalLgpd);
+    modalLgpd.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        fecharModalLgpd();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("motivo") === "sessao_expirada") {
+        app.showBanner(feedback, "Sua sessão expirou. Faça login novamente para continuar.", "info");
+    }
+
+    loginEmail.addEventListener("input", () => app.clearFieldError(loginEmail, loginEmailError));
+    loginSenha.addEventListener("input", () => app.clearFieldError(loginSenha, loginSenhaError));
+    cadNome.addEventListener("input", () => app.clearFieldError(cadNome, cadNomeError));
+    cadEmail.addEventListener("input", () => app.clearFieldError(cadEmail, cadEmailError));
+    cadSenha.addEventListener("input", () => app.clearFieldError(cadSenha, cadSenhaError));
+    aceiteLgpd.addEventListener("change", () => app.clearFieldError(aceiteLgpd, cadLgpdError));
+
+    formLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        app.showBanner(feedback, "");
+
+        const email = loginEmail.value.trim();
+        const senha = loginSenha.value;
+        let firstInvalid = null;
+
+        if (!email) {
+            app.setFieldError(loginEmail, loginEmailError, "Informe seu e-mail ou nome de usuário.");
+            firstInvalid = firstInvalid || loginEmail;
+        }
+        if (!senha) {
+            app.setFieldError(loginSenha, loginSenhaError, "Informe sua senha.");
+            firstInvalid = firstInvalid || loginSenha;
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+        }
+
+        app.setButtonLoading(btnLogin, true, "Entrando...", "Acessar plataforma");
+        const res = await app.apiFetch("/api/login", {
+            method: "POST",
+            body: JSON.stringify({ email, senha })
+        }, { redirectOn401: false });
+        app.setButtonLoading(btnLogin, false, "Entrando...", "Acessar plataforma");
+
+        if (res.ok && res.data) {
+            window.location.href = res.data.tipo === "admin" ? "/admin" : "/";
+            return;
+        }
+
+        app.showBanner(feedback, res.error || "E-mail ou senha incorretos.", "error");
+    });
+
+    function isValidEmail(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    formCadastro.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        app.showBanner(feedback, "");
+
+        const nome = cadNome.value.trim();
+        const email = cadEmail.value.trim();
+        const senha = cadSenha.value;
+        const lgpd = aceiteLgpd.checked;
+        let firstInvalid = null;
+
+        if (nome.length < 2) {
+            app.setFieldError(cadNome, cadNomeError, "Informe seu nome completo (mínimo 2 caracteres).");
+            firstInvalid = firstInvalid || cadNome;
+        }
+        if (!email || !isValidEmail(email)) {
+            app.setFieldError(cadEmail, cadEmailError, "Informe um endereço de e-mail válido.");
+            firstInvalid = firstInvalid || cadEmail;
+        }
+        if (senha.length < 8) {
+            app.setFieldError(cadSenha, cadSenhaError, "A senha deve ter no mínimo 8 caracteres.");
+            firstInvalid = firstInvalid || cadSenha;
+        }
+        if (!lgpd) {
+            app.setFieldError(aceiteLgpd, cadLgpdError, "Você precisa aceitar a Política de Privacidade (LGPD) para criar sua conta.");
+            firstInvalid = firstInvalid || aceiteLgpd;
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+        }
+
+        app.setButtonLoading(btnCadastro, true, "Cadastrando...", "Criar conta");
+        const res = await app.apiFetch("/api/cadastrar", {
+            method: "POST",
+            body: JSON.stringify({ nome, email, senha, lgpd })
+        }, { redirectOn401: false });
+        app.setButtonLoading(btnCadastro, false, "Cadastrando...", "Criar conta");
+
+        if (res.ok) {
+            formCadastro.reset();
+            ativarAba("login", false);
+            loginEmail.value = email;
+            app.showBanner(
+                feedback,
+                (res.data && res.data.mensagem) || "Cadastro realizado com sucesso! Faça login para continuar.",
+                "success"
+            );
+            loginSenha.focus();
+            return;
+        }
+
+        app.showBanner(feedback, res.error || "Não foi possível concluir o cadastro.", "error");
+    });
+})();
+</script>
+{% endblock %}

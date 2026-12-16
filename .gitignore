@@ -1,0 +1,18 @@
+# Ambientes e segredos
+.env
+.env.*
+!.env.example
+
+Banco de dados e caches
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+
+# Artefatos de editor/OS
+.vscode/
+.DS_Store
+Thumbs.db

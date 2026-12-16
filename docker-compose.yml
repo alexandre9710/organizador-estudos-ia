@@ -1,0 +1,55 @@
+# ==============================================================================
+# docker-compose.yml - Organizador de Estudos com IA
+# NOTA: Configuracao opcional. NAO foi executada nem validada neste ambiente
+# Windows sem admin/Docker. O padrao local da aplicacao e SQLite.
+# ==============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: organizador_estudos_app
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      DB_BACKEND: ${DB_BACKEND:-sqlite}
+      DB_PATH: ${DB_PATH:-/app/data/organizador_estudos.db}
+      DB_HOST: mysql
+      DB_PORT: 3306
+    volumes:
+      - sqlite_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  # Servico MySQL 8 opcional (ativar com: docker compose --profile mysql up)
+  mysql:
+    image: mysql:8.0
+    profiles: ["mysql"]
+    container_name: organizador_estudos_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-trocar_em_producao}
+      MYSQL_DATABASE: ${DB_NAME:-organizador_estudos}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-trocar_em_producao}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
+  mysql_data:

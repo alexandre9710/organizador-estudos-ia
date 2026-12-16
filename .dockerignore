@@ -1,0 +1,25 @@
+# Ambiente e segredos
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Bancos locais e artefatos de teste
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Git e IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Documentacao pesada e entregas
+*.pdf
+apresentacao.html
+docs/

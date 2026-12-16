@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizador de Estudos com IA — Sprint 08 | Alexandre Silva Santos</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-alt: #18233c;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263452;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--surface-alt);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 9%;
+      transition: width 0.25s ease;
+    }
+    main.deck {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    section.slide {
+      display: none;
+      width: 100%;
+      max-width: 1040px;
+      min-height: 72vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.22s ease;
+    }
+    section.slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 2.5rem; line-height: 1.15; margin-bottom: 1rem; color: #fff; }
+    h2 { font-size: 1.85rem; line-height: 1.25; margin-bottom: 1.25rem; color: #fff; }
+    h3 { font-size: 1.1rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p, li { font-size: 1.05rem; line-height: 1.55; color: var(--text); }
+    .muted { color: var(--muted); }
+    ul { padding-left: 1.35rem; display: grid; gap: 0.55rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 0.75rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .step {
+      background: var(--surface-alt);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .arrow { color: var(--accent); font-weight: 700; }
+    .tag-pending {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tag-ok {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-2);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    code {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.92rem;
+      color: var(--accent);
+    }
+    footer.controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .btn-group { display: flex; gap: 0.65rem; }
+    button {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (max-width: 780px) {
+      main.deck { padding: 0.75rem; }
+      section.slide { padding: 1.5rem; min-height: 78vh; overflow-y: auto; }
+      h1 { font-size: 1.75rem; }
+      h2 { font-size: 1.4rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="deck">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <div>
+        <span class="badge">Ford Enter — Trilha IA | Sprint 08</span>
+        <h1>Organizador de Estudos com IA</h1>
+        <p class="muted">Aplicação web inteligente para geração de cronogramas de estudo personalizados, com validação estruturada, fallback determinístico e governança LGPD.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Autor</h3>
+          <p>Alexandre Silva Santos</p>
+        </div>
+        <div class="card">
+          <h3>Abordagem</h3>
+          <p>Local-first (Windows sem admin, venv + pip + SQLite) com opção de túnel/nuvem.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div>
+        <span class="badge">1. Problema de Negócio</span>
+        <h2>Por que organizar estudos é um gargalo?</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Dores dos Estudantes</h3>
+            <ul>
+              <li>Dificuldade em quebrar conteúdos extensos em metas diárias realistas.</li>
+              <li>Procrastinação e sobrecarga cognitiva por falta de método.</li>
+              <li>Baixa retenção de conteúdo por ausência de revisão espaçada.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Dores da Gestão Pedagógica</h3>
+            <ul>
+              <li>Falta de visibilidade sobre os temas mais demandados pela turma.</li>
+              <li>Necessidade de governança de cadastros e conformidade com a LGPD.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Referência: planejamento estruturado e técnicas de recuperação ativa elevam a consistência do aprendizado.</p>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div>
+        <span class="badge">2. Solução Proposta</span>
+        <h2>O que o sistema entrega</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Geração com IA</h3>
+            <p>Transforma <strong>matéria</strong>, <strong>objetivo</strong> e <strong>horas semanais</strong> em blocos diários com técnicas ativas (Pomodoro, Espaçamento, Prática).</p>
+          </div>
+          <div class="card">
+            <h3>Resiliência Total</h3>
+            <p>Se a API externa falhar, exceder timeout ou não tiver chave configurada, o <strong>fallback determinístico local</strong> assume.</p>
+          </div>
+          <div class="card">
+            <h3>Histórico & Admin</h3>
+            <p>Controle de sessão por perfil (<code>aluno</code> / <code>admin</code>), histórico persistente e exclusão em cascata (LGPD).</p>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Contrato claro entre frontend, backend, camada de serviços de IA e banco relacional.</p>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div>
+        <span class="badge">3. Demonstração do Fluxo</span>
+        <h2>Jornada do Usuário na Aplicação</h2>
+        <ul>
+          <li><strong>1. Cadastro com LGPD (<code>POST /api/cadastrar</code>):</strong> valida nome, e-mail único, senha forte (hash Werkzeug) e aceite obrigatório <code>lgpd=true</code>.</li>
+          <li><strong>2. Autenticação (<code>POST /api/login</code>):</strong> inicia sessão segura (<code>HttpOnly</code>, <code>SameSite=Lax</code>) e direciona para Dashboard ou Painel Admin.</li>
+          <li><strong>3. Geração do Plano (<code>POST /gerar-plano</code>):</strong> aplica rate limit, consulta OpenRouter/Gemini ou fallback, valida com Pydantic e salva no SQLite.</li>
+          <li><strong>4. Histórico e Governança:</strong> aluno consulta (<code>GET /historico</code>) e remove planos (<code>DELETE /api/planos/&lt;id&gt;</code>); admin audita via <code>GET /api/admin/dados</code>.</li>
+        </ul>
+      </div>
+      <p class="muted">Demonstração ao vivo local em <code>http://127.0.0.1:5000</code> (ou via túnel temporário <code>cloudflared</code>).</p>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div>
+        <span class="badge">4. Arquitetura & Pipeline de IA</span>
+        <h2>Fluxo de Dados Resiliente (7 Etapas)</h2>
+        <div class="flow">
+          <span class="step">1. Request HTTP</span><span class="arrow">→</span>
+          <span class="step">2. Validação + Rate Limit</span><span class="arrow">→</span>
+          <span class="step">3. Prompt sem PII</span><span class="arrow">→</span>
+          <span class="step">4. OpenRouter / Gemini (JSON)</span><span class="arrow">→</span>
+          <span class="step">5. Validação Pydantic</span><span class="arrow">→</span>
+          <span class="step">6. Fallback Local (se erro)</span><span class="arrow">→</span>
+          <span class="step">7. SQLite / MySQL</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Contratos Pydantic</h3>
+            <p><code>PlanoEstudo</code> e <code>BlocoEstudo</code> garantem dia, tema, atividades, técnica de estudo e minutos válidos antes de persistir.</p>
+          </div>
+          <div class="card">
+            <h3>Rastreabilidade</h3>
+            <p>Cada plano registra <code>fonte</code> (<code>openrouter</code>, <code>gemini</code> ou <code>fallback</code>), <code>tokens_usados</code> e <code>usou_fallback</code>.</p>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Documentação detalhada em <code>docs/ARCHITECTURE.md</code> e <code>docs/API.md</code>.</p>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div>
+        <span class="badge">5. Stack Tecnológica & Dados</span>
+        <h2>Tecnologias e Modelo Relacional</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Stack Principal</h3>
+            <ul>
+              <li><strong>Backend:</strong> Python + Flask + Gunicorn (WSGI)</li>
+              <li><strong>IA:</strong> OpenRouter API (preferencial), Google Gemini SDK (opcional)</li>
+              <li><strong>Validação:</strong> Pydantic + regras de negócio</li>
+              <li><strong>Banco:</strong> SQLite 3 (padrão local) / MySQL 8.0 (opcional)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Modelo de Dados (1:N)</h3>
+            <ul>
+              <li><code>usuarios</code>: id, nome, email (UNIQUE), senha (hash), tipo (aluno/admin), aceite_lgpd, timestamps.</li>
+              <li><code>planos_estudo</code>: id, usuario_id (FK <code>ON DELETE CASCADE</code>), materia, objetivo, horas_disponiveis, cronograma_ia, cronograma_json, fonte, tokens_usados, usou_fallback.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Camada <code>db.py</code> abstrai SQLite e MySQL com queries 100% parametrizadas.</p>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div>
+        <span class="badge">6. Execução & Implantação</span>
+        <h2>Estratégia Local-First e Opções de Publicação</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ambiente Local (Validado)</h3>
+            <ul>
+              <li><span class="tag-ok">Execução local validada</span></li>
+              <li>Windows sem privilégios de admin: <code>python -m venv .venv</code> + <code>pip</code> + <code>SQLite</code>.</li>
+              <li>Não exige Docker nem servidor MySQL instalado.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Publicação Externa</h3>
+            <ul>
+              <li><span class="tag-pending">Publicação: pendente / decisão do aluno</span></li>
+              <li>Demo rápida sem conta: <code>cloudflared tunnel --url http://127.0.0.1:5000</code> (URL temporária).</li>
+              <li>Opções futuras: Render, Railway, PythonAnywhere ou Docker (<code>Dockerfile</code> não executado neste ambiente).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Transparência total: nenhuma URL pública fictícia foi declarada.</p>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <div>
+        <span class="badge">7. Evidências & Testes</span>
+        <h2>Verificação e Registros de Entrega</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Checklist de Evidências</h3>
+            <ul>
+              <li><strong>Repositório GitHub:</strong> <span class="tag-pending">[A preencher]</span></li>
+              <li><strong>Execução local (<code>python app.py</code>):</strong> <span class="tag-ok">Validada</span></li>
+              <li><strong>Captura de tela — Login/Cadastro:</strong> <span class="tag-pending">[A preencher]</span></li>
+              <li><strong>Captura de tela — Plano Gerado:</strong> <span class="tag-pending">[A preencher]</span></li>
+              <li><strong>Captura de tela — Painel Admin:</strong> <span class="tag-pending">[A preencher]</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Testes (<code>pytest -v</code>)</h3>
+            <ul>
+              <li>Validação de entradas e bloqueio sem aceite LGPD.</li>
+              <li>Pipeline de IA com mock/fallback determinístico.</li>
+              <li><strong>Resultado da suíte na entrega final:</strong> <span class="tag-pending">[A preencher com log real]</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Métricas e logs devem ser preenchidos exclusivamente após execução real.</p>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div>
+        <span class="badge">8. Ética em IA & LGPD</span>
+        <h2>Uso Responsável e Proteção de Dados</h2>
+        <ul>
+          <li><strong>Minimização de PII:</strong> prompts enviam apenas matéria, objetivo e horas — nunca nome completo, e-mail ou senha.</li>
+          <li><strong>Consentimento Expresso:</strong> cadastro bloqueado sem <code>aceite_lgpd = true</code> (Lei nº 13.709/2018).</li>
+          <li><strong>Direito à Eliminação (Art. 18):</strong> aluno remove planos individuais; exclusão pelo admin apaga planos em cascata.</li>
+          <li><strong>Revisão Humana Obrigatória:</strong> IA é ferramenta assistiva e não substitui professores ou ementas oficiais.</li>
+        </ul>
+      </div>
+      <p class="muted">Guia completo e roteiro de revisão em <code>docs/ETIQUETA_IA.md</code>.</p>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <div>
+        <span class="badge">9. Limitações Conhecidas</span>
+        <h2>Transparência sobre o Escopo Atual</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Limitações Técnicas</h3>
+            <ul>
+              <li>Rate limiter em memória (não compartilhado entre múltiplos processos/workers).</li>
+              <li>SQLite atende perfeitamente uso local/pequeno porte, mas exige banco gerenciado para alta concorrência.</li>
+              <li>Containers Docker não validados localmente por restrição de ambiente sem admin.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Limitações do Modelo de IA</h3>
+            <ul>
+              <li>Não conhece a proficiência prévia real do estudante além do texto do objetivo.</li>
+              <li>Pode estimar de forma otimista o tempo para tópicos complexos.</li>
+              <li>Fallback local entrega estrutura padrão sem personalização semântica.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Conhecer as fronteiras do sistema evita falsas expectativas em produção.</p>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide">
+      <div>
+        <span class="badge">10. Próximos Passos & Conclusão</span>
+        <h2>Evolução Contínua e Entrega</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Próximos Passos</h3>
+            <ul>
+              <li>Exportação de cronogramas para calendário (<code>.ics</code>).</li>
+              <li>Checklist diário de progresso e métricas de conclusão.</li>
+              <li>Paginação no histórico e cache Redis para prompts equivalentes.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Conclusão</h3>
+            <p>O <strong>Organizador de Estudos com IA</strong> entrega uma solução funcional, resiliente, documentada e aderente aos 7 critérios do Desafio Sprint 08, pronta para execução local imediata e evolução futura.</p>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Obrigado! Use as setas <strong>←</strong> e <strong>→</strong> para navegar pelos slides.</p>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <span class="muted" id="slideCounter">Slide 1 de 11</span>
+    <div class="btn-group">
+      <button id="prevBtn" type="button">← Anterior</button>
+      <button id="nextBtn" type="button">Próximo →</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('section.slide'));
+      const counter = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const progressFill = document.getElementById('progressFill');
+      let index = 0;
+
+      function render() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = `Slide ${index + 1} de ${slides.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+        progressFill.style.width = `${((index + 1) / slides.length) * 100}%`;
+      }
+
+      function go(delta) {
+        const next = index + delta;
+        if (next >= 0 && next < slides.length) {
+          index = next;
+          render();
+        }
+      }
+
+      prevBtn.addEventListener('click', () => go(-1));
+      nextBtn.addEventListener('click', () => go(1));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

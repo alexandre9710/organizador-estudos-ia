@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Administrativo | Organizador Inteligente de Estudos{% endblock %}
+
+{% block header %}
+<header class="site-header site-header--admin">
+    <div class="container nav-bar">
+        <span class="brand-title">Painel Administrativo</span>
+        <nav aria-label="Navegação administrativa" class="nav-actions">
+            <span class="user-greeting">Admin: <strong>{{ nome }}</strong></span>
+            <button type="button" class="btn btn-sm btn-header-logout" data-logout-btn>Sair</button>
+        </nav>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Painel Administrativo</h1>
+
+    <div id="adminFeedback" class="alert-region" aria-live="polite"></div>
+
+    <section aria-labelledby="headingMetricas">
+        <h2 id="headingMetricas" class="sr-only">Métricas gerais</h2>
+        <div class="stats-grid">
+            <article class="stat-card">
+                <p class="stat-label">Total de usuários</p>
+                <p id="totalUsuarios" class="stat-value">0</p>
+            </article>
+            <article class="stat-card stat-card--success">
+                <p class="stat-label">Cronogramas gerados</p>
+                <p id="totalPlanos" class="stat-value">0</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="headingUsuarios">
+        <h2 id="headingUsuarios">Usuários cadastrados</h2>
+        <div id="usuariosStatus" aria-live="polite">
+            <p class="form-hint">Carregando usuários...</p>
+        </div>
+        <div id="usuariosWrapper" class="table-container" hidden>
+            <table class="data-table">
+                <caption class="sr-only">Usuários cadastrados no sistema</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Perfil</th>
+                        <th scope="col">Data de cadastro</th>
+                        <th scope="col">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaUsuarios"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="headingPlanos">
+        <h2 id="headingPlanos">Histórico geral de planos</h2>
+        <div id="planosStatus" aria-live="polite">
+            <p class="form-hint">Carregando planos...</p>
+        </div>
+        <div id="planosWrapper" class="table-container" hidden>
+            <table class="data-table">
+                <caption class="sr-only">Histórico geral de cronogramas gerados</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Aluno</th>
+                        <th scope="col">Matéria</th>
+                        <th scope="col">Objetivo</th>
+                        <th scope="col">Carga horária</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaPlanos"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const app = window.EstudosApp;
+    const feedback = document.getElementById("adminFeedback");
+    const totalUsuariosEl = document.getElementById("totalUsuarios");
+    const totalPlanosEl = document.getElementById("totalPlanos");
+    const usuariosStatus = document.getElementById("usuariosStatus");
+    const usuariosWrapper = document.getElementById("usuariosWrapper");
+    const tabelaUsuarios = document.getElementById("tabelaUsuarios");
+    const planosStatus = document.getElementById("planosStatus");
+    const planosWrapper = document.getElementById("planosWrapper");
+    const tabelaPlanos = document.getElementById("tabelaPlanos");
+
+    async function excluirUsuario(usuario, btn) {
+        const confirmado = await app.confirmAction({
+            title: "Excluir usuário",
+            message: `Tem certeza que deseja excluir ${usuario.nome} (${usuario.email}) e todos os planos vinculados? Esta ação não pode ser desfeita.`,
+            confirmLabel: "Excluir usuário"
+        });
+        if (!confirmado) return;
+
+        app.setButtonLoading(btn, true, "Excluindo...", "Excluir");
+        let res = await app.apiFetch(`/api/admin/usuarios/${usuario.id}`, { method: "DELETE" });
+        if (!res.ok && res.status === 404) {
+            res = await app.apiFetch(`/api/admin/excluir-usuario/${usuario.id}`, { method: "DELETE" });
+        }
+        app.setButtonLoading(btn, false, "Excluindo...", "Excluir");
+
+        if (res.ok) {
+            app.showBanner(
+                feedback,
+                (res.data && res.data.mensagem) || "Usuário removido com sucesso.",
+                "success"
+            );
+            await carregarAdmin();
+        } else {
+            app.showBanner(feedback, res.error || "Não foi possível excluir o usuário.", "error");
+        }
+    }
+
+    function renderEstadoErro(statusEl, wrapperEl, mensagem) {
+        wrapperEl.hidden = true;
+        app.clearElement(statusEl);
+        statusEl.appendChild(
+            app.el("div", { className: "empty-state" }, [
+                app.el("p", { text: mensagem }),
+                app.el("button", {
+                    type: "button",
+                    className: "btn btn-secondary btn-sm",
+                    text: "Tentar novamente",
+                    on: { click: carregarAdmin }
+                })
+            ])
+        );
+    }
+
+    async function carregarAdmin() {
+        app.clearElement(usuariosStatus);
+        usuariosStatus.appendChild(app.el("p", { className: "form-hint", text: "Carregando usuários..." }));
+        app.clearElement(planosStatus);
+        planosStatus.appendChild(app.el("p", { className: "form-hint", text: "Carregando planos..." }));
+        usuariosWrapper.hidden = true;
+        planosWrapper.hidden = true;
+
+        const res = await app.apiFetch("/api/admin/dados");
+
+        if (!res.ok || !res.data) {
+            const msg = res.error || "Não foi possível carregar os dados administrativos.";
+            renderEstadoErro(usuariosStatus, usuariosWrapper, msg);
+            renderEstadoErro(planosStatus, planosWrapper, msg);
+            return;
+        }
+
+        const usuarios = Array.isArray(res.data.usuarios) ? res.data.usuarios : [];
+        const planos = Array.isArray(res.data.planos) ? res.data.planos : [];
+
+        totalUsuariosEl.textContent = String(usuarios.length);
+        totalPlanosEl.textContent = String(planos.length);
+
+        app.clearElement(usuariosStatus);
+        app.clearElement(tabelaUsuarios);
+        if (usuarios.length === 0) {
+            usuariosStatus.appendChild(
+                app.el("div", { className: "empty-state" }, [
+                    app.el("p", { text: "Nenhum usuário cadastrado até o momento." })
+                ])
+            );
+        } else {
+            for (const u of usuarios) {
+                const tr = document.createElement("tr");
+                const tipo = String(u.tipo || "aluno").toLowerCase();
+                const isAdmin = tipo === "admin";
+
+                tr.appendChild(app.el("td", { attrs: { "data-label": "ID" }, text: `#${u.id}` }));
+                tr.appendChild(app.el("td", { attrs: { "data-label": "Nome" } }, [
+                    app.el("strong", { text: u.nome })
+                ]));
+                tr.appendChild(app.el("td", { attrs: { "data-label": "E-mail" }, text: u.email }));
+                tr.appendChild(app.el("td", { attrs: { "data-label": "Perfil" } }, [
+                    app.el("span", {
+                        className: isAdmin ? "badge badge-admin" : "badge badge-aluno",
+                        text: tipo.toUpperCase()
+                    })
+                ]));
+                tr.appendChild(app.el("td", {
+                    attrs: { "data-label": "Data de cadastro" },
+                    text: u.data_criacao || u.criado_em || "—"
+                }));
+
+                const tdAcao = app.el("td", { attrs: { "data-label": "Ação" } });
+                if (!isAdmin) {
+                    const delBtn = app.el("button", {
+                        className: "btn btn-sm btn-danger-outline",
+                        text: "Excluir",
+                        attrs: {
+                            type: "button",
+                            "aria-label": `Excluir usuário ${u.nome}`
+                        }
+                    });
+                    delBtn.addEventListener("click", () => excluirUsuario(u, delBtn));
+                    tdAcao.appendChild(delBtn);
+                } else {
+                    tdAcao.appendChild(app.el("span", { className: "form-hint", text: "Protegido" }));
+                }
+                tr.appendChild(tdAcao);
+                tabelaUsuarios.appendChild(tr);
+            }
+            usuariosWrapper.hidden = false;
+        }
+
+        app.clearElement(planosStatus);
+        app.clearElement(tabelaPlanos);
+        if (planos.length === 0) {
+            planosStatus.appendChild(
+                app.el("div", { className: "empty-state" }, [
+                    app.el("p", { text: "Nenhum cronograma foi gerado até o momento." })
+                ])
+            );
+        } else {
+            for (const p of planos) {
+                const tr = document.createElement("tr");
+                tr.appendChild(app.el("td", { attrs: { "data-label": "Aluno" } }, [
+                    app.el("strong", { text: p.aluno || p.usuario_nome || p.nome || "—" })
+                ]));
+                tr.appendChild(app.el("td", { attrs: { "data-label": "Matéria" }, text: p.materia }));
+                tr.appendChild(app.el("td", { attrs: { "data-label": "Objetivo" }, text: p.objetivo }));
+                tr.appendChild(app.el("td", {
+                    attrs: { "data-label": "Carga horária" },
+                    text: `${p.horas_disponiveis}h/sem`
+                }));
+                tabelaPlanos.appendChild(tr);
+            }
+            planosWrapper.hidden = false;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", carregarAdmin);
+})();
+</script>
+{% endblock %}
