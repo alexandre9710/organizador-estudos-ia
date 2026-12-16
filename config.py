@@ -1,6 +1,7 @@
 import logging
 import os
 import secrets
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -39,6 +40,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY: bool = True
     SESSION_COOKIE_SAMESITE: str = "Lax"
     SESSION_COOKIE_SECURE: bool = _parse_bool(os.environ.get("SESSION_COOKIE_SECURE"), default=False)
+    PERMANENT_SESSION_LIFETIME: timedelta = timedelta(days=30)
 
     DB_BACKEND: str = os.environ.get("DB_BACKEND", "sqlite").strip().lower() or "sqlite"
     DB_PATH: str = os.environ.get("DB_PATH", str(BASE_DIR / "organizador_estudos.db"))

@@ -165,6 +165,8 @@ def create_app(
         except ValidationError as exc:
             return jsonify({"erro": str(exc)}), 400
 
+        lembrar = dados.get("lembrar") in (True, "true", "on", 1, "1")
+
         try:
             conn = get_db()
             cursor = conn.cursor(dictionary=True)
@@ -182,6 +184,7 @@ def create_app(
                 session["usuario_id"] = usuario["id"]
                 session["nome"] = usuario["nome"]
                 session["tipo"] = usuario["tipo"]
+                session.permanent = bool(lembrar)
                 return jsonify({"tipo": usuario["tipo"]}), 200
             return jsonify({"erro": "Usuario/E-mail ou senha incorretos."}), 401
         except Exception:
@@ -221,6 +224,7 @@ def create_app(
                 materia=plano_input.materia,
                 objetivo=plano_input.objetivo,
                 horas=plano_input.horas,
+                assuntos=plano_input.assuntos,
             )
             return jsonify(resultado), 200
         except Exception:

@@ -40,6 +40,42 @@ def test_validate_plano_input_sucesso_com_string_inteira():
     assert plano.materia == "Python"
     assert plano.objetivo == "Dominar APIs Flask"
     assert plano.horas == 12
+    assert plano.assuntos == ["Python"]
+
+
+def test_validate_plano_assuntos_varios_sem_duplicatas():
+    plano = validate_plano_input(
+        {
+            "materia": "Python",
+            "objetivo": "Dominar fundamentos",
+            "horas": 8,
+            "assuntos": [" Variaveis ", "Variaveis", "Condicionais", "Funcoes"],
+        }
+    )
+    assert plano.assuntos == ["Variaveis", "Condicionais", "Funcoes"]
+
+
+@pytest.mark.parametrize(
+    "assuntos",
+    [[], ["   "], ["x" * 121], [1, 2]],
+)
+def test_validate_plano_assuntos_invalidos(assuntos):
+    with pytest.raises(ValidationError):
+        validate_plano_input(
+            {"materia": "Python", "objetivo": "Dominar", "horas": 5, "assuntos": assuntos}
+        )
+
+
+def test_validate_plano_assuntos_excede_limite():
+    with pytest.raises(ValidationError):
+        validate_plano_input(
+            {
+                "materia": "Python",
+                "objetivo": "Dominar",
+                "horas": 5,
+                "assuntos": [f"assunto{i}" for i in range(11)],
+            }
+        )
 
 
 @pytest.mark.parametrize(

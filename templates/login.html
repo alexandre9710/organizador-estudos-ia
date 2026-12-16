@@ -70,6 +70,11 @@
                 <p id="loginSenhaError" class="field-error"></p>
             </div>
 
+            <label class="check-line" for="lembrar">
+                <input type="checkbox" id="lembrar" name="lembrar">
+                Manter conectado por 30 dias
+            </label>
+
             <button type="submit" id="btnLogin" class="btn btn-primary btn-block">
                 Acessar plataforma
             </button>
@@ -176,6 +181,7 @@
     const loginEmailError = document.getElementById("loginEmailError");
     const loginSenha = document.getElementById("loginSenha");
     const loginSenhaError = document.getElementById("loginSenhaError");
+    const lembrar = document.getElementById("lembrar");
     const btnLogin = document.getElementById("btnLogin");
 
     const formCadastro = document.getElementById("formCadastro");
@@ -277,7 +283,7 @@
         app.setButtonLoading(btnLogin, true, "Entrando...", "Acessar plataforma");
         const res = await app.apiFetch("/api/login", {
             method: "POST",
-            body: JSON.stringify({ email, senha })
+            body: JSON.stringify({ email, senha, lembrar: lembrar.checked })
         }, { redirectOn401: false });
         app.setButtonLoading(btnLogin, false, "Entrando...", "Acessar plataforma");
 

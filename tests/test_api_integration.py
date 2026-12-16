@@ -138,3 +138,70 @@ def test_modo_demo_sem_chave_gera_plano_fallback(app_demo_mode):
     assert body["fonte"] == "fallback"
     assert body["usou_fallback"] is True
     assert "[fonte: fallback]" in body["cronograma"]
+
+
+def test_plano_com_assuntos_fica_no_historico(app_with_fake_ai):
+    c = app_with_fake_ai.test_client()
+    _register_and_login(c, "Aluno Assuntos", "assuntos@teste.com")
+    assuntos = ["Variaveis", "Condicionais", "Funcoes"]
+
+    res = c.post(
+        "/gerar-plano",
+        json={
+            "materia": "Python",
+            "objetivo": "Dominar fundamentos",
+            "horas": 8,
+            "assuntos": assuntos,
+        },
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["assuntos"] == assuntos
+    assert "Assuntos: Variaveis, Condicionais, Funcoes" in body["cronograma"]
+
+    historico = c.get("/historico").get_json()
+    assert historico[0]["assuntos"] == assuntos
+
+
+def test_assuntos_invalidos_retornam_400(app_with_fake_ai):
+    c = app_with_fake_ai.test_client()
+    _register_and_login(c, "Aluno Validacao", "valida@teste.com")
+
+    vazio = c.post(
+        "/gerar-plano",
+        json={"materia": "Python", "objetivo": "Dominar", "horas": 5, "assuntos": []},
+    )
+    assert vazio.status_code == 400
+
+    demais = c.post(
+        "/gerar-plano",
+        json={
+            "materia": "Python",
+            "objetivo": "Dominar",
+            "horas": 5,
+            "assuntos": [f"assunto{i}" for i in range(11)],
+        },
+    )
+    assert demais.status_code == 400
+
+
+def test_login_manter_conectado_controla_sessao_permanente(client):
+    _register_and_login(client, "Lembrar Me", "lembrar@teste.com")
+    client.post("/api/logout")
+
+    res = client.post(
+        "/api/login",
+        json={"email": "lembrar@teste.com", "senha": "Aluno1234", "lembrar": True},
+    )
+    assert res.status_code == 200
+    with client.session_transaction() as sess:
+        assert sess.permanent is True
+
+    client.post("/api/logout")
+    res2 = client.post(
+        "/api/login",
+        json={"email": "lembrar@teste.com", "senha": "Aluno1234", "lembrar": False},
+    )
+    assert res2.status_code == 200
+    with client.session_transaction() as sess:
+        assert sess.permanent is False

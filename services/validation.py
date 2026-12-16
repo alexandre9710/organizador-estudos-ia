@@ -9,6 +9,8 @@ MIN_SENHA_LEN = 8
 MAX_SENHA_LEN = 128
 MAX_MATERIA_LEN = 150
 MAX_OBJETIVO_LEN = 500
+MAX_ASSUNTOS = 10
+MAX_ASSUNTO_LEN = 120
 MIN_HORAS = 1
 MAX_HORAS = 60
 
@@ -30,6 +32,7 @@ class PlanoInput:
     materia: str
     objetivo: str
     horas: int
+    assuntos: list[str]
 
 
 def validate_cadastro(data: dict) -> CadastroInput:
@@ -110,4 +113,26 @@ def validate_plano_input(data: dict) -> PlanoInput:
     if horas < MIN_HORAS or horas > MAX_HORAS:
         raise ValidationError(f"Horas disponiveis deve estar entre {MIN_HORAS} e {MAX_HORAS}.")
 
-    return PlanoInput(materia=materia, objetivo=objetivo, horas=horas)
+    raw_assuntos = data.get("assuntos")
+    if raw_assuntos is None:
+        assuntos = [materia]
+    elif isinstance(raw_assuntos, str):
+        assuntos = [raw_assuntos]
+    elif isinstance(raw_assuntos, (list, tuple)):
+        if not all(isinstance(item, str) for item in raw_assuntos):
+            raise ValidationError("Todos os assuntos devem ser texto.")
+        assuntos = raw_assuntos
+    else:
+        raise ValidationError("Assuntos deve ser enviado como uma lista de texto.")
+
+    assuntos = [item.strip() for item in assuntos]
+    assuntos = list(dict.fromkeys(item for item in assuntos if item))
+    if not assuntos:
+        raise ValidationError("Informe ao menos um assunto para o estudo.")
+    if len(assuntos) > MAX_ASSUNTOS:
+        raise ValidationError(f"Voce pode informar no maximo {MAX_ASSUNTOS} assuntos.")
+    for assunto in assuntos:
+        if len(assunto) > MAX_ASSUNTO_LEN:
+            raise ValidationError(f"Cada assunto deve ter no maximo {MAX_ASSUNTO_LEN} caracteres.")
+
+    return PlanoInput(materia=materia, objetivo=objetivo, horas=horas, assuntos=assuntos)

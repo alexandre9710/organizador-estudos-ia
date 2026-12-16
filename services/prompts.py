@@ -6,23 +6,27 @@ def build_study_plan_prompt(
     materia: str,
     objetivo: str,
     horas: int,
+    assuntos: list[str] | None = None,
     max_blocos: int = 7,
 ) -> str:
-    """Constroi o prompt pedagogico em portugues para o modelo Gemini."""
+    """Constroi o prompt pedagogico em portugues para o modelo de IA."""
     total_minutos = horas * 60
+    lista_assuntos = ", ".join(assuntos) if assuntos else materia
     return f"""Voce e um especialista em pedagogia, ciencias cognitivas e produtividade academica.
 Crie um cronograma de estudos semanal pratico e personalizado em portugues para o(a) estudante {nome_aluno}.
 
 DADOS DO PLANO:
 - Materia/Assunto: {materia}
 - Objetivo: {objetivo}
+- Assuntos a cobrir: {lista_assuntos}
 - Carga horaria semanal disponivel: {horas} horas ({total_minutos} minutos no total)
 - Limite de blocos: entre 3 e {max_blocos} blocos de estudo
 
 DIRETRIZES PEDAGOGICAS OBRIGATORIAS:
 1. Aplique tecnicas comprovadas de aprendizagem em cada bloco: Recuperacao Ativa (autoexplicacao, flashcards, questoes sem consulta), Repeticao Espacada (revisoes programadas em dias alternados) e Pratica Deliberada (exercicios progressivos e resolucao de problemas reais).
 2. Distribua a soma aproximada dos minutos dos blocos de forma coerente com a carga horaria total ({total_minutos} minutos).
-3. Seja objetivo, claro e motivador; nao use formatacao markdown com asteriscos duplos.
+3. Garanta que todos os assuntos informados sejam cobertos pelos blocos, distribuindo-os ao longo do cronograma.
+4. Seja objetivo, claro e motivador; nao use formatacao markdown com asteriscos duplos.
 
 FORMATO DE SAIDA (JSON estrito):
 Retorne exclusivamente um objeto JSON valido com os campos:

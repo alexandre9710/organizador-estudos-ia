@@ -20,6 +20,18 @@ def _format_timestamp(value: Any) -> str:
     return text
 
 
+def _parse_assuntos(value: Any) -> list[str]:
+    if not value:
+        return []
+    try:
+        data = json.loads(value) if isinstance(value, str) else value
+    except ValueError:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [str(item).strip() for item in data if str(item).strip()]
+
+
 class PlanService:
     def __init__(self, ai_service: AIService) -> None:
         self.ai_service = ai_service
@@ -32,12 +44,15 @@ class PlanService:
         materia: str,
         objetivo: str,
         horas: int,
+        assuntos: list[str] | None = None,
     ) -> dict[str, Any]:
+        assuntos = list(assuntos) if assuntos else [materia]
         ai_result: AIResult = self.ai_service.gerar_plano(
             nome_aluno=nome_aluno,
             materia=materia,
             objetivo=objetivo,
             horas=horas,
+            assuntos=assuntos,
         )
         plano_dict = ai_result.plano.model_dump()
         plano_json = json.dumps(plano_dict, ensure_ascii=False)
@@ -47,8 +62,8 @@ class PlanService:
             cursor.execute(
                 """
                 INSERT INTO planos_estudo
-                    (usuario_id, materia, objetivo, horas_disponiveis, cronograma_ia, cronograma_json, fonte, tokens_usados, usou_fallback)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    (usuario_id, materia, objetivo, horas_disponiveis, cronograma_ia, cronograma_json, assuntos, fonte, tokens_usados, usou_fallback)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     usuario_id,
@@ -57,6 +72,7 @@ class PlanService:
                     horas,
                     ai_result.texto_formatado,
                     plano_json,
+                    json.dumps(assuntos, ensure_ascii=False),
                     ai_result.fonte,
                     ai_result.tokens_usados,
                     1 if ai_result.usou_fallback else 0,
@@ -72,6 +88,7 @@ class PlanService:
             "cronograma": ai_result.texto_formatado,
             "cronograma_estruturado": plano_dict,
             "fonte": ai_result.fonte,
+            "assuntos": assuntos,
             "tokens_usados": ai_result.tokens_usados,
             "usou_fallback": ai_result.usou_fallback,
         }
@@ -81,7 +98,7 @@ class PlanService:
         try:
             cursor.execute(
                 """
-                SELECT id, materia, objetivo, horas_disponiveis, cronograma_ia, cronograma_json,
+                SELECT id, materia, objetivo, horas_disponiveis, cronograma_ia, cronograma_json, assuntos,
                        fonte, tokens_usados, usou_fallback, criado_em
                 FROM planos_estudo
                 WHERE usuario_id = %s
@@ -104,6 +121,7 @@ class PlanService:
                     item["cronograma_estruturado"] = json.loads(item["cronograma_json"])
                 except ValueError:
                     item["cronograma_estruturado"] = None
+            item["assuntos"] = _parse_assuntos(item.get("assuntos"))
             item.pop("cronograma_json", None)
             planos.append(item)
         return planos
@@ -136,7 +154,7 @@ class PlanService:
 
             cursor.execute(
                 """
-                SELECT p.id, u.nome AS aluno, p.materia, p.objetivo, p.horas_disponiveis,
+                SELECT p.id, u.nome AS aluno, p.materia, p.objetivo, p.horas_disponiveis, p.assuntos,
                        p.fonte, p.usou_fallback, p.tokens_usados, p.criado_em
                 FROM planos_estudo p
                 JOIN usuarios u ON p.usuario_id = u.id
@@ -172,6 +190,7 @@ class PlanService:
                     "materia": p["materia"],
                     "objetivo": p["objetivo"],
                     "horas_disponiveis": p["horas_disponiveis"],
+                    "assuntos": _parse_assuntos(p.get("assuntos")),
                     "fonte": p.get("fonte") or ("fallback" if usou_fb else "ia"),
                     "usou_fallback": usou_fb,
                     "tokens_usados": p.get("tokens_usados", 0),

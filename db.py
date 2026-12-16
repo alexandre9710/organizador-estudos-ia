@@ -163,6 +163,7 @@ def init_db(app: Flask) -> None:
                     horas_disponiveis INTEGER NOT NULL,
                     cronograma_ia TEXT NOT NULL,
                     cronograma_json TEXT NULL,
+                    assuntos TEXT NULL,
                     fonte TEXT NOT NULL DEFAULT 'fallback',
                     tokens_usados INTEGER NOT NULL DEFAULT 0,
                     usou_fallback INTEGER NOT NULL DEFAULT 0,
@@ -173,6 +174,10 @@ def init_db(app: Flask) -> None:
                 """
             )
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_planos_usuario_id ON planos_estudo (usuario_id)")
+            cursor.execute("PRAGMA table_info(planos_estudo)")
+            colunas = {row[1] for row in cursor.fetchall()}
+            if "assuntos" not in colunas:
+                cursor.execute("ALTER TABLE planos_estudo ADD COLUMN assuntos TEXT")
         else:
             cursor.execute(
                 """
@@ -199,6 +204,7 @@ def init_db(app: Flask) -> None:
                     horas_disponiveis INT NOT NULL,
                     cronograma_ia LONGTEXT NOT NULL,
                     cronograma_json LONGTEXT NULL,
+                    assuntos LONGTEXT NULL,
                     fonte VARCHAR(32) NOT NULL DEFAULT 'fallback',
                     tokens_usados INT NOT NULL DEFAULT 0,
                     usou_fallback BOOLEAN NOT NULL DEFAULT FALSE,

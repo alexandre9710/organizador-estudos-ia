@@ -36,7 +36,7 @@ class AIResult:
     fonte: str
 
 
-def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback") -> str:
+def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback", assuntos: list[str] | None = None) -> str:
     """Converte o plano estruturado em texto limpo (sem markdown **) para exibicao."""
     linhas = [
         plano.titulo.strip(),
@@ -45,6 +45,9 @@ def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback") -> str:
         plano.resumo.strip(),
         "",
     ]
+    if assuntos:
+        linhas.append(f"Assuntos: {', '.join(assuntos)}")
+        linhas.append("")
     for idx, bloco in enumerate(plano.blocos, start=1):
         linhas.append(f"{idx}. {bloco.dia} - {bloco.tema} ({bloco.minutos} min)")
         linhas.append(f"   Tecnica: {bloco.tecnica_estudo}")
@@ -54,8 +57,14 @@ def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback") -> str:
     return "\n".join(linhas).strip()
 
 
-def generate_fallback_plan(materia: str, objetivo: str, horas: int) -> PlanoEstudo:
+def generate_fallback_plan(
+    materia: str,
+    objetivo: str,
+    horas: int,
+    assuntos: list[str] | None = None,
+) -> PlanoEstudo:
     """Gera um cronograma deterministico local quando nenhuma API estiver disponivel."""
+    temas = [item for item in (assuntos or []) if item] or [materia]
     total_minutos = horas * 60
     dias_semana = [
         ("Dia 1 - Fundamentos", "Recuperacao Ativa"),
@@ -71,31 +80,32 @@ def generate_fallback_plan(materia: str, objetivo: str, horas: int) -> PlanoEstu
     blocos: list[BlocoEstudo] = []
     for i in range(num_blocos):
         dia_label, tecnica = dias_semana[i]
+        tema = temas[i % len(temas)]
         minutos_bloco = max(15, minutos_base + (1 if i < resto else 0))
         if i == 0:
             atividades = [
-                f"Mapear os conceitos essenciais de {materia} sem consultar respostas.",
+                f"Mapear os conceitos essenciais de {materia}, com foco em {tema}, sem consultar respostas.",
                 f"Criar resumo em topicos proprios conectado ao objetivo: {objetivo}.",
             ]
         elif tecnica == "Espacamento":
             atividades = [
-                f"Revisar anotacoes dos dias anteriores sobre {materia} com flashcards.",
+                f"Revisar anotacoes dos dias anteriores sobre {tema} com flashcards.",
                 "Resolver 5 questoes de fixacao identificando pontos de duvida.",
             ]
         elif tecnica == "Pratica Deliberada":
             atividades = [
-                f"Executar exercicios praticos focados em {materia} com dificuldade gradual.",
+                f"Executar exercicios praticos focados em {tema} com dificuldade gradual.",
                 "Corrigir erros anotando a causa de cada falha.",
             ]
         else:
             atividades = [
-                f"Simular avaliacao ou desafio pratico sobre {materia} em tempo cronometrado.",
+                f"Simular avaliacao ou desafio pratico sobre {tema} em tempo cronometrado.",
                 "Explicar em voz alta os conceitos principais para consolidar a memoria.",
             ]
         blocos.append(
             BlocoEstudo(
                 dia=dia_label,
-                tema=f"{materia} - Etapa {i + 1}",
+                tema=f"{tema} - Etapa {i + 1}",
                 atividades=atividades,
                 tecnica_estudo=tecnica,
                 minutos=minutos_bloco,
@@ -105,7 +115,8 @@ def generate_fallback_plan(materia: str, objetivo: str, horas: int) -> PlanoEstu
     return PlanoEstudo(
         titulo=f"Plano de Estudos: {materia}",
         resumo=(f"Cronograma estruturado de {horas}h semanais focado em '{objetivo}', "
-                "combinando recuperacao ativa, espacamento e pratica deliberada."),
+                f"com assuntos: {', '.join(temas)}. "
+                "Combina recuperacao ativa, espacamento e pratica deliberada."),
         blocos=blocos,
     )
 
@@ -207,12 +218,21 @@ class AIService:
         tokens = int(getattr(usage, "total_token_count", 0) or 0) if usage else 0
         return plano, tokens
 
-    def gerar_plano(self, nome_aluno: str, materia: str, objetivo: str, horas: int) -> AIResult:
+    def gerar_plano(
+        self,
+        nome_aluno: str,
+        materia: str,
+        objetivo: str,
+        horas: int,
+        assuntos: list[str] | None = None,
+    ) -> AIResult:
+        assuntos = list(assuntos) if assuntos else [materia]
         prompt = build_study_plan_prompt(
             nome_aluno=nome_aluno,
             materia=materia,
             objetivo=objetivo,
             horas=horas,
+            assuntos=assuntos,
         )
 
         use_openrouter = bool(self._openrouter_client is not None or self.openrouter_api_key)
@@ -220,10 +240,10 @@ class AIService:
 
         if not use_openrouter and not use_gemini:
             logger.info("Nenhuma chave de IA configurada; operando em modo demo (fonte: fallback).")
-            fallback = generate_fallback_plan(materia, objetivo, horas)
+            fallback = generate_fallback_plan(materia, objetivo, horas, assuntos)
             return AIResult(
                 plano=fallback,
-                texto_formatado=format_plan_text(fallback, fonte="fallback"),
+                texto_formatado=format_plan_text(fallback, fonte="fallback", assuntos=assuntos),
                 tokens_usados=0,
                 usou_fallback=True,
                 fonte="fallback",
@@ -239,7 +259,7 @@ class AIService:
                     plano, tokens = self._call_gemini(prompt)
                 return AIResult(
                     plano=plano,
-                    texto_formatado=format_plan_text(plano, fonte=provider_name),
+                    texto_formatado=format_plan_text(plano, fonte=provider_name, assuntos=assuntos),
                     tokens_usados=tokens,
                     usou_fallback=False,
                     fonte=provider_name,
@@ -258,10 +278,10 @@ class AIService:
             provider_name,
             type(last_error).__name__,
         )
-        fallback = generate_fallback_plan(materia, objetivo, horas)
+        fallback = generate_fallback_plan(materia, objetivo, horas, assuntos)
         return AIResult(
             plano=fallback,
-            texto_formatado=format_plan_text(fallback, fonte="fallback"),
+            texto_formatado=format_plan_text(fallback, fonte="fallback", assuntos=assuntos),
             tokens_usados=0,
             usou_fallback=True,
             fonte="fallback",

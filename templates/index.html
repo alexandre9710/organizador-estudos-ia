@@ -23,47 +23,87 @@
     <section class="card" aria-labelledby="headingCriarPlano">
         <h2 id="headingCriarPlano">Criar novo plano de estudos com IA</h2>
         <form id="formPlano" novalidate>
-            <div class="form-group">
-                <label for="materia">Matéria ou tecnologia</label>
-                <input type="text"
-                       id="materia"
-                       name="materia"
-                       class="form-control"
-                       placeholder="Ex: Python, Banco de Dados, Cálculo I"
-                       aria-describedby="materiaError"
-                       aria-invalid="false"
-                       required>
-                <p id="materiaError" class="field-error"></p>
+            <div class="tabs" role="tablist" aria-label="Detalhes do plano">
+                <button type="button" role="tab" id="tabDados" aria-selected="true" aria-controls="painelDados" class="tab active">
+                    Dados do plano
+                </button>
+                <button type="button" role="tab" id="tabAssuntos" aria-selected="false" aria-controls="painelAssuntos" class="tab">
+                    Assuntos <span class="badge" id="contadorAssuntos">0</span>
+                </button>
             </div>
 
-            <div class="form-group">
-                <label for="objetivo">Qual é o seu objetivo?</label>
-                <input type="text"
-                       id="objetivo"
-                       name="objetivo"
-                       class="form-control"
-                       placeholder="Ex: Passar na prova final, dominar os fundamentos"
-                       aria-describedby="objetivoError"
-                       aria-invalid="false"
-                       required>
-                <p id="objetivoError" class="field-error"></p>
+            <div id="painelDados" role="tabpanel" aria-labelledby="tabDados">
+                <div class="form-group">
+                    <label for="materia">Matéria ou tecnologia</label>
+                    <select id="materia" name="materia" class="form-control" required>
+                        <option value="">Selecione uma matéria ou tecnologia...</option>
+                        <option>Python</option>
+                        <option>Banco de Dados</option>
+                        <option>SQL</option>
+                        <option>JavaScript</option>
+                        <option>React</option>
+                        <option>Java</option>
+                        <option>C#</option>
+                        <option>Git e GitHub</option>
+                        <option>Testes Automatizados</option>
+                        <option>Inglês</option>
+                        <option>Inglês Técnico</option>
+                        <option>Matemática</option>
+                        <option>Cálculo I</option>
+                        <option>Física</option>
+                        <option value="outro">Outro...</option>
+                    </select>
+                    <input type="text"
+                           id="materiaOutro"
+                           class="form-control mt-2"
+                           placeholder="Digite a matéria ou tecnologia"
+                           hidden>
+                    <p id="materiaError" class="field-error"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="objetivo">Qual é o seu objetivo?</label>
+                    <input type="text"
+                           id="objetivo"
+                           name="objetivo"
+                           class="form-control"
+                           placeholder="Ex: Passar na prova final, dominar os fundamentos"
+                           aria-describedby="objetivoError"
+                           aria-invalid="false"
+                           required>
+                    <p id="objetivoError" class="field-error"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="horas">Horas disponíveis na semana</label>
+                    <input type="number"
+                           id="horas"
+                           name="horas"
+                           class="form-control"
+                           min="1"
+                           max="60"
+                           step="1"
+                           placeholder="Ex: 8"
+                           aria-describedby="horasHint horasError"
+                           aria-invalid="false"
+                           required>
+                    <p id="horasHint" class="form-hint">Informe um valor entre 1 e 60 horas semanais.</p>
+                    <p id="horasError" class="field-error"></p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="horas">Horas disponíveis na semana</label>
-                <input type="number"
-                       id="horas"
-                       name="horas"
-                       class="form-control"
-                       min="1"
-                       max="60"
-                       step="1"
-                       placeholder="Ex: 8"
-                       aria-describedby="horasHint horasError"
-                       aria-invalid="false"
-                       required>
-                <p id="horasHint" class="form-hint">Informe um valor entre 1 e 60 horas semanais.</p>
-                <p id="horasError" class="field-error"></p>
+            <div id="painelAssuntos" role="tabpanel" aria-labelledby="tabAssuntos" hidden>
+                <div class="assuntos-adder">
+                    <input type="text"
+                           id="assuntoInput"
+                           class="form-control"
+                           placeholder="Ex: Variáveis, tipos e operadores"
+                           aria-describedby="assuntosHint assuntosError">
+                    <button type="button" id="btnAddAssunto" class="btn btn-secondary">Adicionar</button>
+                </div>
+                <p id="assuntosHint" class="form-hint">Adicione um ou mais assuntos. Eles serão usados para montar o cronograma.</p>
+                <div id="listaAssuntos" class="assuntos-list" aria-live="polite"></div>
+                <p id="assuntosError" class="field-error"></p>
             </div>
 
             <button type="submit" id="btnGerar" class="btn btn-primary btn-block">
@@ -73,6 +113,7 @@
 
         <section id="areaResultado" class="result-panel" aria-labelledby="resultadoHeading" aria-live="polite" hidden>
             <h3 id="resultadoHeading">Seu cronograma personalizado</h3>
+            <div id="assuntosResultado" class="assuntos-resultado" hidden></div>
             <div id="conteudoResultado"></div>
         </section>
     </section>
@@ -92,7 +133,8 @@
     const app = window.EstudosApp;
     const feedback = document.getElementById("studentFeedback");
     const formPlano = document.getElementById("formPlano");
-    const materiaInput = document.getElementById("materia");
+    const materiaSelect = document.getElementById("materia");
+    const materiaOutro = document.getElementById("materiaOutro");
     const materiaError = document.getElementById("materiaError");
     const objetivoInput = document.getElementById("objetivo");
     const objetivoError = document.getElementById("objetivoError");
@@ -100,12 +142,143 @@
     const horasError = document.getElementById("horasError");
     const btnGerar = document.getElementById("btnGerar");
     const areaResultado = document.getElementById("areaResultado");
+    const assuntosResultado = document.getElementById("assuntosResultado");
     const conteudoResultado = document.getElementById("conteudoResultado");
     const listaHistorico = document.getElementById("listaHistorico");
 
-    materiaInput.addEventListener("input", () => app.clearFieldError(materiaInput, materiaError));
+    const tabDados = document.getElementById("tabDados");
+    const tabAssuntos = document.getElementById("tabAssuntos");
+    const painelDados = document.getElementById("painelDados");
+    const painelAssuntos = document.getElementById("painelAssuntos");
+    const assuntoInput = document.getElementById("assuntoInput");
+    const btnAddAssunto = document.getElementById("btnAddAssunto");
+    const listaAssuntos = document.getElementById("listaAssuntos");
+    const contadorAssuntos = document.getElementById("contadorAssuntos");
+    const assuntosError = document.getElementById("assuntosError");
+
+    const MAX_ASSUNTOS = 10;
+    const MAX_ASSUNTO_LEN = 120;
+    const assuntos = [];
+
+    function syncMateriaOutro() {
+        const isOutro = materiaSelect.value === "outro";
+        materiaOutro.hidden = !isOutro;
+        if (isOutro) {
+            materiaOutro.focus();
+        }
+    }
+
+    function atualizarContadorAssuntos() {
+        contadorAssuntos.textContent = String(assuntos.length);
+    }
+
+    function renderizarAssuntos() {
+        app.clearElement(listaAssuntos);
+        if (assuntos.length === 0) {
+            listaAssuntos.appendChild(app.el("p", {
+                className: "form-hint",
+                text: "Nenhum assunto adicionado ainda."
+            }));
+            return;
+        }
+        for (const assunto of assuntos) {
+            const chip = app.el("span", { className: "assunto-chip" }, [
+                app.el("span", { text: assunto }),
+                app.el("button", {
+                    type: "button",
+                    className: "assunto-remover",
+                    text: "×",
+                    attrs: { "aria-label": `Remover assunto ${assunto}` },
+                    on: { click: () => removerAssunto(assunto) }
+                })
+            ]);
+            listaAssuntos.appendChild(chip);
+        }
+    }
+
+    function removerAssunto(assunto) {
+        const index = assuntos.indexOf(assunto);
+        if (index !== -1) {
+            assuntos.splice(index, 1);
+        }
+        app.clearFieldError(assuntoInput, assuntosError);
+        renderizarAssuntos();
+        atualizarContadorAssuntos();
+        assuntoInput.focus();
+    }
+
+    function adicionarAssunto() {
+        const valor = assuntoInput.value.trim();
+        if (!valor) {
+            app.setFieldError(assuntoInput, assuntosError, "Digite um assunto antes de adicionar.");
+            assuntoInput.focus();
+            return;
+        }
+        if (valor.length > MAX_ASSUNTO_LEN) {
+            app.setFieldError(assuntoInput, assuntosError, `Cada assunto deve ter no máximo ${MAX_ASSUNTO_LEN} caracteres.`);
+            return;
+        }
+        const jaExiste = assuntos.some(
+            (item) => item.toLocaleLowerCase("pt-BR") === valor.toLocaleLowerCase("pt-BR")
+        );
+        if (jaExiste) {
+            app.setFieldError(assuntoInput, assuntosError, "Este assunto já foi adicionado.");
+            assuntoInput.select();
+            return;
+        }
+        if (assuntos.length >= MAX_ASSUNTOS) {
+            app.setFieldError(assuntoInput, assuntosError, `Você pode adicionar no máximo ${MAX_ASSUNTOS} assuntos.`);
+            return;
+        }
+        assuntos.push(valor);
+        assuntoInput.value = "";
+        app.clearFieldError(assuntoInput, assuntosError);
+        renderizarAssuntos();
+        atualizarContadorAssuntos();
+        assuntoInput.focus();
+    }
+
+    function ativarAba(aba) {
+        const dados = aba === "dados";
+        tabDados.setAttribute("aria-selected", String(dados));
+        tabAssuntos.setAttribute("aria-selected", String(!dados));
+        tabDados.tabIndex = dados ? 0 : -1;
+        tabAssuntos.tabIndex = dados ? -1 : 0;
+        painelDados.hidden = !dados;
+        painelAssuntos.hidden = dados;
+        if (dados) {
+            materiaSelect.focus();
+        } else {
+            assuntoInput.focus();
+        }
+    }
+
+    tabDados.addEventListener("click", () => ativarAba("dados"));
+    tabAssuntos.addEventListener("click", () => ativarAba("assuntos"));
+    [tabDados, tabAssuntos].forEach((tab) => {
+        tab.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft" || event.key === "Home" || event.key === "End") {
+                event.preventDefault();
+                ativarAba(tab === tabDados ? "assuntos" : "dados");
+            }
+        });
+    });
+
+    materiaSelect.addEventListener("change", () => {
+        syncMateriaOutro();
+        app.clearFieldError(materiaSelect, materiaError);
+    });
+    materiaOutro.addEventListener("input", () => app.clearFieldError(materiaOutro, materiaError));
     objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
     horasInput.addEventListener("input", () => app.clearFieldError(horasInput, horasError));
+    assuntoInput.addEventListener("input", () => app.clearFieldError(assuntoInput, assuntosError));
+    btnAddAssunto.addEventListener("click", adicionarAssunto);
+    assuntoInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            adicionarAssunto();
+        }
+    });
 
     async function fetchPlanos() {
         let res = await app.apiFetch("/api/planos");
@@ -161,7 +334,10 @@
         if (planos.length === 0) {
             const vazio = app.el("div", { className: "empty-state" }, [
                 app.el("p", { text: "Você ainda não criou nenhum plano de estudos." }),
-                app.el("p", { className: "form-hint", text: "Preencha o formulário acima com sua matéria, objetivo e horas semanais para gerar seu primeiro cronograma." })
+                app.el("p", {
+                    className: "form-hint",
+                    text: "Escolha a matéria, adicione assuntos, defina o objetivo e as horas para gerar seu primeiro cronograma."
+                })
             ]);
             listaHistorico.appendChild(vazio);
             return;
@@ -179,6 +355,13 @@
                 ]),
                 app.el("p", { className: "history-goal", text: `Objetivo: ${p.objetivo}` })
             ]);
+
+            if (Array.isArray(p.assuntos) && p.assuntos.length > 0) {
+                meta.appendChild(app.el("p", {
+                    className: "history-assuntos",
+                    text: `Assuntos: ${p.assuntos.join(" · ")}`
+                }));
+            }
 
             const deleteBtn = app.el("button", {
                 className: "btn btn-sm btn-danger-outline",
@@ -207,18 +390,20 @@
         listaHistorico.appendChild(list);
     }
 
-    formPlano.addEventListener("submit", async (e) => {
-        e.preventDefault();
+    formPlano.addEventListener("submit", async (event) => {
+        event.preventDefault();
         app.showBanner(feedback, "");
 
-        const materia = materiaInput.value.trim();
+        const usarOutro = materiaSelect.value === "outro";
+        const materia = usarOutro ? materiaOutro.value.trim() : materiaSelect.value;
         const objetivo = objetivoInput.value.trim();
         const horasNum = Number(horasInput.value);
         let firstInvalid = null;
 
         if (!materia) {
-            app.setFieldError(materiaInput, materiaError, "Informe a matéria ou tecnologia que deseja estudar.");
-            firstInvalid = firstInvalid || materiaInput;
+            const alvo = usarOutro ? materiaOutro : materiaSelect;
+            app.setFieldError(alvo, materiaError, "Informe a matéria ou tecnologia que deseja estudar.");
+            firstInvalid = firstInvalid || alvo;
         }
         if (!objetivo) {
             app.setFieldError(objetivoInput, objetivoError, "Informe qual é o seu objetivo com este estudo.");
@@ -227,6 +412,11 @@
         if (!horasInput.value || !Number.isInteger(horasNum) || horasNum < 1 || horasNum > 60) {
             app.setFieldError(horasInput, horasError, "Informe um número inteiro de horas entre 1 e 60.");
             firstInvalid = firstInvalid || horasInput;
+        }
+        if (assuntos.length === 0) {
+            app.setFieldError(assuntoInput, assuntosError, "Adicione ao menos um assunto para gerar o cronograma.");
+            ativarAba("assuntos");
+            firstInvalid = firstInvalid || assuntoInput;
         }
 
         if (firstInvalid) {
@@ -237,11 +427,33 @@
         app.setButtonLoading(btnGerar, true, "Gerando cronograma com IA...", "Gerar cronograma");
         const res = await app.apiFetch("/gerar-plano", {
             method: "POST",
-            body: JSON.stringify({ materia, objetivo, horas: horasNum })
+            body: JSON.stringify({
+                materia,
+                objetivo,
+                horas: horasNum,
+                assuntos: [...assuntos]
+            })
         });
         app.setButtonLoading(btnGerar, false, "Gerando cronograma com IA...", "Gerar cronograma");
 
         if (res.ok && res.data) {
+            app.clearElement(assuntosResultado);
+            const lista = Array.isArray(res.data.assuntos) ? res.data.assuntos : [];
+            if (lista.length > 0) {
+                assuntosResultado.appendChild(app.el("p", {
+                    className: "form-hint",
+                    text: "Assuntos deste plano:"
+                }));
+                const chips = app.el("div", { className: "assuntos-list" });
+                for (const assunto of lista) {
+                    chips.appendChild(app.el("span", { className: "assunto-chip", text: assunto }));
+                }
+                assuntosResultado.appendChild(chips);
+                assuntosResultado.hidden = false;
+            } else {
+                assuntosResultado.hidden = true;
+            }
+
             app.renderCronograma(conteudoResultado, res.data.cronograma);
             areaResultado.hidden = false;
             app.showBanner(feedback, "Cronograma gerado e salvo no seu histórico!", "success");
@@ -252,6 +464,9 @@
         app.showBanner(feedback, res.error || "Não foi possível gerar o cronograma.", "error");
     });
 
+    syncMateriaOutro();
+    renderizarAssuntos();
+    atualizarContadorAssuntos();
     document.addEventListener("DOMContentLoaded", carregarHistorico);
 })();
 </script>
