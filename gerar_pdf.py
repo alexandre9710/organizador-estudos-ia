@@ -349,14 +349,15 @@ def _evidence_blocks() -> list[tuple[str, object]]:
         ("figure", (str(ev / "01_dashboard_aluno.png"), "Figura 2 - Painel do aluno, geracao de cronograma e historico.", "Fonte: autor, 2026.")),
         ("figure", (str(ev / "02_painel_admin.png"), "Figura 3 - Painel administrativo com metricas e usuarios.", "Fonte: autor, 2026.")),
         ("figure", (str(ev / "04_login_assuntos.png"), "Figura 4 - Tela de login com a opcao de manter conectado por 30 dias.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 5 - Plano gerado com select de materia e aba de assuntos multiplos.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "06_formulario_unificado.png"), "Figura 5 - Formulario unificado: materia, assuntos, objetivo e horas no mesmo tela.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Plano gerado e historico com o assunto selecionado.", "Fonte: autor, 2026.")),
         ("h2", "Testes automatizados"),
         ("p", "A suite pytest valida validacao de entradas, fluxo de cadastro/login, geracao e persistencia de planos, exclusao, limites de requisicoes, caminho de IA com provedor simulado e fallback deterministico. Resultado real: 39 passed em 28.57s (python3 -m pytest -q)."),
         ("li", "Testes de validacao: materia/objetivo/horas, assuntos multiplos e limite de 10, senha minimamente forte, e-mail unico e aceite LGPD obrigatorio."),
         ("li", "Testes de integracao HTTP: cadastro, login (inclusive sessao permanente com 'lembrar'), geracao de plano com assuntos, historico, exclusao e painel administrativo."),
         ("li", "Testes de IA: provedor simulado, fallback deterministico e marcacao de fonte/tokens sem expor chaves."),
         ("h2", "Teste manual no navegador"),
-        ("p", "Fluxo confirmado: cadastro com LGPD -> login com 'manter conectado' -> select de materia -> aba de assuntos com tres itens -> geracao do cronograma -> historico com a lista de assuntos -> exclusao -> login administrativo -> painel. A demonstracao usou o fallback porque nao havia chave de API; o caminho OpenRouter/Gemini esta implementado e coberto por testes com provedor simulado."),
+        ("p", "Fluxo confirmado: cadastro com LGPD -> login com 'manter conectado' -> select de materia -> bloco de assuntos com tres itens no mesmo formulario -> geracao do cronograma -> historico com a lista de assuntos -> exclusao -> login administrativo -> painel. A demonstracao usou o fallback porque nao havia chave de API; o caminho OpenRouter/Gemini esta implementado e coberto por testes com provedor simulado."),
         ("h2", "Resultados e limitacoes"),
         ("p", "A aplicacao atende ao fluxo principal e aos criterios de aceite do desafio. Limitacoes: publicacao externa pendente (sem conta em Render/Railway), Docker nao executado neste ambiente e demonstracao em fallback por ausencia de chave. A arquitetura desacoplada permite evoluir para MySQL/PostgreSQL gerenciado, Redis e publicacao em nuvem."),
     ]
@@ -367,11 +368,11 @@ def _presentation_blocks() -> list[tuple[str, object]]:
         ("h2", "Estrutura da apresentacao"),
         ("li", "Problema identificado e contexto organizacional."),
         ("li", "Proposta da solucao e arquitetura geral."),
-        ("li", "Demonstracao ao vivo: cadastro/login, select de materia, aba de assuntos e geracao do cronograma."),
+        ("li", "Demonstracao ao vivo: cadastro/login, select de materia, bloco de assuntos no mesmo formulario e geracao do cronograma."),
         ("li", "Resultados, evidencias e testes."),
         ("li", "Oportunidades de evolucao e limitacoes."),
         ("h2", "Resultados obtidos"),
-        ("p", "O cronograma e gerado a partir de materia, objetivo, horas e um ou mais assuntos, e persistido no historico do aluno. O painel administrativo apresenta metricas de usuarios e planos. A interface inclui select de materias/tecnologias, aba de assuntos com ate 10 itens, opcao de manter conectado por 30 dias e exclusao de planos."),
+        ("p", "O cronograma e gerado a partir de materia, objetivo, horas e um ou mais assuntos, e persistido no historico do aluno. O painel administrativo apresenta metricas de usuarios e planos. A interface inclui select de materias/tecnologias, bloco de assuntos no mesmo formulario com ate 10 itens, opcao de manter conectado por 30 dias e exclusao de planos."),
         ("h2", "Oportunidades de evolucao"),
         ("li", "Autenticacao federada (OAuth/SSO) e recuperacao de senha por e-mail."),
         ("li", "Banco de dados gerenciado, backups e migracoes versionadas."),
@@ -399,7 +400,7 @@ def _delivery_blocks() -> list[tuple[str, object]]:
 def _conclusion_blocks() -> list[tuple[str, object]]:
     return [
         ("p", "O Organizador de Estudos com IA atende ao desafio ao entregar uma aplicacao web local-first, funcional e testada, com planejamento, arquitetura, integracao de IA (OpenRouter/Gemini ou fallback), validacao estrita, LGPD, evidencias e documentacao tecnica."),
-        ("p", "As acoes 1 a 6 e os passos 1 a 15 foram contemplados no planejamento, na implementacao, na implantacao, na documentacao, na apresentacao e no envio. A interface inclui select de materia/tecnologia, aba de assuntos multiplos e manutencao de sessao de 30 dias."),
+        ("p", "As acoes 1 a 6 e os passos 1 a 15 foram contemplados no planejamento, na implementacao, na implantacao, na documentacao, na apresentacao e no envio. A interface inclui select de materia/tecnologia, bloco de assuntos multiplos no mesmo formulario e manutencao de sessao de 30 dias."),
         ("p", "Segue-se a evolucao para autenticacao federada, banco gerenciado, fila/cache e monitoramento, mantendo a revisao humana e a transparencia sobre o uso de IA."),
     ]
 

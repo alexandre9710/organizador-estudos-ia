@@ -905,43 +905,7 @@ label {
     margin: 0;
 }
 
-/* Abas do plano e lista de assuntos */
-.tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0 0 1.25rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border-subtle);
-}
-.tab {
-    appearance: none;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-weight: 600;
-    padding: 0.55rem 0.9rem;
-    border-radius: 999px;
-    cursor: pointer;
-}
-.tab:hover {
-    background: rgba(15, 23, 42, 0.04);
-    color: var(--text-primary);
-}
-.tab[aria-selected="true"] {
-    background: #e0e7ff;
-    color: #3730a3;
-    border-color: #c7d2fe;
-}
-.tab:focus-visible {
-    outline: 3px solid #4338ca;
-    outline-offset: 2px;
-}
-.tab .badge {
-    margin-left: 0.25rem;
-}
-
+/* Lista de assuntos */
 .assuntos-adder {
     display: flex;
     gap: 0.5rem;
