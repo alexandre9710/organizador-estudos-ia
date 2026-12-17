@@ -25,29 +25,34 @@
         <form id="formPlano" novalidate>
             <div class="form-group">
                             <label for="materia">Matéria ou tecnologia</label>
-                            <select id="materia" name="materia" class="form-control" required>
-                                <option value="">Selecione uma matéria ou tecnologia...</option>
-                                <option>Python</option>
-                                <option>Banco de Dados</option>
-                                <option>SQL</option>
-                                <option>JavaScript</option>
-                                <option>React</option>
-                                <option>Java</option>
-                                <option>C#</option>
-                                <option>Git e GitHub</option>
-                                <option>Testes Automatizados</option>
-                                <option>Inglês</option>
-                                <option>Inglês Técnico</option>
-                                <option>Matemática</option>
-                                <option>Cálculo I</option>
-                                <option>Física</option>
-                                <option value="outro">Outro...</option>
-                            </select>
                             <input type="text"
-                                   id="materiaOutro"
-                                   class="form-control mt-2"
-                                   placeholder="Digite a matéria ou tecnologia"
-                                   hidden>
+                                   id="materia"
+                                   name="materia"
+                                   class="form-control"
+                                   list="materiaSugestoes"
+                                   placeholder="Ex: Python, Banco de Dados ou outra matéria"
+                                   autocomplete="off"
+                                   aria-autocomplete="list"
+                                   aria-describedby="materiaHint materiaError"
+                                   aria-invalid="false"
+                                   required>
+                            <p id="materiaHint" class="form-hint">Digite para ver as sugestões ou escreva uma matéria nova.</p>
+                            <datalist id="materiaSugestoes">
+                                <option value="Python"></option>
+                                <option value="Banco de Dados"></option>
+                                <option value="SQL"></option>
+                                <option value="JavaScript"></option>
+                                <option value="React"></option>
+                                <option value="Java"></option>
+                                <option value="C#"></option>
+                                <option value="Git e GitHub"></option>
+                                <option value="Testes Automatizados"></option>
+                                <option value="Inglês"></option>
+                                <option value="Inglês Técnico"></option>
+                                <option value="Matemática"></option>
+                                <option value="Cálculo I"></option>
+                                <option value="Física"></option>
+                            </datalist>
                             <p id="materiaError" class="field-error"></p>
                         </div>
 
@@ -123,9 +128,8 @@
     const app = window.EstudosApp;
     const feedback = document.getElementById("studentFeedback");
     const formPlano = document.getElementById("formPlano");
-    const materiaSelect = document.getElementById("materia");
-    const materiaOutro = document.getElementById("materiaOutro");
-    const materiaError = document.getElementById("materiaError");
+    const materiaInput = document.getElementById("materia");
+        const materiaError = document.getElementById("materiaError");
     const objetivoInput = document.getElementById("objetivo");
     const objetivoError = document.getElementById("objetivoError");
     const horasInput = document.getElementById("horas");
@@ -144,14 +148,6 @@
     const MAX_ASSUNTOS = 10;
     const MAX_ASSUNTO_LEN = 120;
     const assuntos = [];
-
-    function syncMateriaOutro() {
-        const isOutro = materiaSelect.value === "outro";
-        materiaOutro.hidden = !isOutro;
-        if (isOutro) {
-            materiaOutro.focus();
-        }
-    }
 
     function renderizarAssuntos() {
         app.clearElement(listaAssuntos);
@@ -217,12 +213,8 @@
         assuntoInput.focus();
     }
 
-    materiaSelect.addEventListener("change", () => {
-        syncMateriaOutro();
-        app.clearFieldError(materiaSelect, materiaError);
-    });
-    materiaOutro.addEventListener("input", () => app.clearFieldError(materiaOutro, materiaError));
-    objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
+    materiaInput.addEventListener("input", () => app.clearFieldError(materiaInput, materiaError));
+        objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
     horasInput.addEventListener("input", () => app.clearFieldError(horasInput, horasError));
     assuntoInput.addEventListener("input", () => app.clearFieldError(assuntoInput, assuntosError));
     btnAddAssunto.addEventListener("click", adicionarAssunto);
@@ -347,17 +339,15 @@
         event.preventDefault();
         app.showBanner(feedback, "");
 
-        const usarOutro = materiaSelect.value === "outro";
-        const materia = usarOutro ? materiaOutro.value.trim() : materiaSelect.value;
-        const objetivo = objetivoInput.value.trim();
-        const horasNum = Number(horasInput.value);
-        let firstInvalid = null;
+        const materia = materiaInput.value.trim();
+                const objetivo = objetivoInput.value.trim();
+                const horasNum = Number(horasInput.value);
+                let firstInvalid = null;
 
-        if (!materia) {
-            const alvo = usarOutro ? materiaOutro : materiaSelect;
-            app.setFieldError(alvo, materiaError, "Informe a matéria ou tecnologia que deseja estudar.");
-            firstInvalid = firstInvalid || alvo;
-        }
+                if (!materia) {
+                    app.setFieldError(materiaInput, materiaError, "Informe a matéria ou tecnologia que deseja estudar.");
+                    firstInvalid = firstInvalid || materiaInput;
+                }
         if (!objetivo) {
             app.setFieldError(objetivoInput, objetivoError, "Informe qual é o seu objetivo com este estudo.");
             firstInvalid = firstInvalid || objetivoInput;
@@ -416,8 +406,7 @@
         app.showBanner(feedback, res.error || "Não foi possível gerar o cronograma.", "error");
     });
 
-    syncMateriaOutro();
-        renderizarAssuntos();
+    renderizarAssuntos();
         document.addEventListener("DOMContentLoaded", carregarHistorico);
 })();
 </script>

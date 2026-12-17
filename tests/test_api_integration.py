@@ -205,3 +205,22 @@ def test_login_manter_conectado_controla_sessao_permanente(client):
     assert res2.status_code == 200
     with client.session_transaction() as sess:
         assert sess.permanent is False
+
+
+def test_plano_com_materia_nao_listada(app_with_fake_ai):
+    c = app_with_fake_ai.test_client()
+    _register_and_login(c, "Aluno Livre", "livre@teste.com")
+
+    res = c.post(
+        "/gerar-plano",
+        json={
+            "materia": "Filosofia",
+            "objetivo": "Estudar filosofia",
+            "horas": 4,
+            "assuntos": ["Etica", "Logica"],
+        },
+    )
+    assert res.status_code == 200
+
+    historico = c.get("/historico").get_json()
+    assert historico[0]["materia"] == "Filosofia"
