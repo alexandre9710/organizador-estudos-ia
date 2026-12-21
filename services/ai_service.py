@@ -268,13 +268,15 @@ class AIService:
                     usou_fallback=False,
                     fonte=provider_name,
                 )
-            except (ValidationError, ValueError, KeyError, json.JSONDecodeError, Exception) as exc:
-                last_error = exc
+            except (ValidationError, ValueError, KeyError, json.JSONDecodeError, Exception) as e:
+                last_error = e
+                if provider_name == "gemini":
+                    print("ERRO GEMINI:", e)
                 logger.warning(
                     "Falha no provedor %s (tentativa %d/2): %s",
                     provider_name,
                     attempt + 1,
-                    type(exc).__name__,
+                    type(e).__name__,
                 )
 
         logger.error(
