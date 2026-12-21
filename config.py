@@ -51,12 +51,9 @@ class Config:
     DB_NAME: str = os.environ.get("DB_NAME", "organizador_estudos")
 
     OPENROUTER_API_KEY: str = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    OPENROUTER_MODEL: str = (
-        os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash").strip()
-        or "google/gemini-2.5-flash"
-    )
+    OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "").strip()
     GEMINI_API_KEY: str = os.environ.get("GEMINI_API_KEY", "").strip()
-    GEMINI_MODEL: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "").strip()
     AI_TIMEOUT_S: int = _parse_int(
         os.environ.get("AI_TIMEOUT_S") or os.environ.get("GEMINI_TIMEOUT_S"),
         30,

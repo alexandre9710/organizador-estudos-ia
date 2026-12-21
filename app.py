@@ -68,9 +68,9 @@ def create_app(
 
     resolved_ai = ai_service or AIService(
         openrouter_api_key=app.config.get("OPENROUTER_API_KEY", ""),
-        openrouter_model=app.config.get("OPENROUTER_MODEL", "google/gemini-2.5-flash"),
+        openrouter_model=app.config.get("OPENROUTER_MODEL", ""),
         gemini_api_key=app.config.get("GEMINI_API_KEY", ""),
-        gemini_model=app.config.get("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=app.config.get("GEMINI_MODEL", ""),
         timeout_s=app.config.get("AI_TIMEOUT_S", 30),
     )
     plan_service = PlanService(resolved_ai)

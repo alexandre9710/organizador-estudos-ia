@@ -103,9 +103,9 @@ copy .env.example .env
 | `DB_PATH` | `organizador_estudos.db` | Caminho do arquivo SQLite |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `localhost`, `3306`, ... | Credenciais MySQL (usadas apenas se `DB_BACKEND=mysql`) |
 | `OPENROUTER_API_KEY` | *(vazio)* | Chave da API OpenRouter (provedor preferencial) |
-| `OPENROUTER_MODEL` | `google/gemini-2.5-flash` | Modelo utilizado via OpenRouter |
+| `OPENROUTER_MODEL` | definido no `.env` | Modelo utilizado via OpenRouter |
 | `GEMINI_API_KEY` | *(vazio)* | Chave alternativa opcional do Google Gemini direto |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo Gemini direto |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo Gemini direto |
 | `AI_TIMEOUT_S` | `30` | Timeout em segundos para chamadas de IA |
 | `RATE_LIMIT_PER_MIN` | `10` | Limite de gerações de plano por minuto por usuário |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | *(vazio)* | Credenciais opcionais para criação inicial de admin via `seed.py` |

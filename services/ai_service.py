@@ -125,17 +125,17 @@ class AIService:
     def __init__(
         self,
         openrouter_api_key: str = "",
-        openrouter_model: str = "google/gemini-2.5-flash",
+        openrouter_model: str = "",
         gemini_api_key: str = "",
-        gemini_model: str = "gemini-2.5-flash",
+        gemini_model: str = "",
         timeout_s: int = 30,
         openrouter_client: Any | None = None,
         gemini_client: Any | None = None,
     ) -> None:
         self.openrouter_api_key = (openrouter_api_key or "").strip()
-        self.openrouter_model = (openrouter_model or "google/gemini-2.5-flash").strip()
+        self.openrouter_model = (openrouter_model or "").strip()
         self.gemini_api_key = (gemini_api_key or "").strip()
-        self.gemini_model = (gemini_model or "gemini-2.5-flash").strip()
+        self.gemini_model = (gemini_model or "").strip()
         self.timeout_s = max(1, int(timeout_s))
         self._openrouter_client = openrouter_client
         self._gemini_client = gemini_client
