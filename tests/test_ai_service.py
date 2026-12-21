@@ -1,4 +1,6 @@
-from services.ai_service import AIService
+from types import SimpleNamespace
+
+from services.ai_service import AIService, PlanoEstudo
 from tests.conftest import FakeOpenRouterClient
 
 
@@ -11,6 +13,43 @@ def test_modo_demo_sem_chave_retorna_fallback():
     assert result.tokens_usados == 0
     assert "[fonte: fallback]" in result.texto_formatado
     assert len(result.plano.blocos) >= 3
+
+
+def test_gemini_usa_response_json_schema_dict(monkeypatch):
+    captured = {}
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            captured["config"] = config
+            return SimpleNamespace(
+                parsed=PlanoEstudo(
+                    titulo="Plano mock",
+                    resumo="Resposta mock.",
+                    blocos=[{
+                        "dia": "Dia 1",
+                        "tema": "Tema",
+                        "atividades": ["Atividade"],
+                        "tecnica_estudo": "Recuperacao Ativa",
+                        "minutos": 60,
+                    }],
+                ),
+                usage_metadata=SimpleNamespace(total_token_count=12),
+            )
+
+    class FakeClient:
+        def __init__(self, api_key="", http_options=None):
+            self.models = FakeModels()
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    service = AIService(gemini_api_key="chave-fake")
+
+    plano, tokens = service._call_gemini("prompt")
+
+    config = captured["config"]
+    assert isinstance(config.response_json_schema, dict)
+    assert config.response_schema is None
+    assert plano.titulo == "Plano mock"
+    assert tokens == 12
 
 
 def test_openrouter_sucesso_sem_fallback():

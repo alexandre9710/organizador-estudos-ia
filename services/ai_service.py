@@ -199,7 +199,11 @@ class AIService:
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
-                response_schema=PlanoEstudo,
+                # Google GenAI 3.9 nao aceita o schema Pydantic direto em
+                # response_schema: ele converte para types.Schema e falha em
+                # exclusiveMinimum (Pydantic v2). response_json_schema aceita
+                # o JSON schema puro e preserva as restricoes.
+                response_json_schema=PlanoEstudo.model_json_schema(),
                 temperature=0.4,
             ),
         )

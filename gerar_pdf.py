@@ -352,7 +352,7 @@ def _evidence_blocks() -> list[tuple[str, object]]:
         ("figure", (str(ev / "07_materia_editavel.png"), "Figura 5 - Formulario unificado: campo de materia editavel com sugestoes, assuntos, objetivo e horas.", "Fonte: autor, 2026.")),
         ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Plano gerado e historico com o assunto selecionado.", "Fonte: autor, 2026.")),
         ("h2", "Testes automatizados"),
-        ("p", "A suite pytest valida validacao de entradas, fluxo de cadastro/login, geracao e persistencia de planos, exclusao, limites de requisicoes, caminho de IA com provedor simulado e fallback deterministico. Resultado real: 40 passed em 33.22s (python3 -m pytest -q)."),
+        ("p", "A suite pytest valida validacao de entradas, fluxo de cadastro/login, geracao e persistencia de planos, exclusao, limites de requisicoes, caminho de IA com provedor simulado e fallback deterministico. Resultado real: 41 passed em 13.30s (python3 -m pytest -q)."),
         ("li", "Testes de validacao: materia/objetivo/horas, assuntos multiplos e limite de 10, senha minimamente forte, e-mail unico e aceite LGPD obrigatorio."),
         ("li", "Testes de integracao HTTP: cadastro, login (inclusive sessao permanente com 'lembrar'), geracao de plano com assuntos, historico, exclusao e painel administrativo."),
         ("li", "Testes de IA: provedor simulado, fallback deterministico e marcacao de fonte/tokens sem expor chaves."),
@@ -391,7 +391,7 @@ def _delivery_blocks() -> list[tuple[str, object]]:
         ("h2", "Como executar localmente"),
         ("li", "Python 3.10+; criar venv, instalar requirements, configurar .env (chaves opcionais) e executar python app.py."),
         ("li", "Abrir http://127.0.0.1:5000, criar conta com aceite LGPD e gerar o primeiro plano."),
-        ("li", "Testes: python3 -m pytest -q (40 passed)."),
+        ("li", "Testes: python3 -m pytest -q (41 passed)."),
         ("h2", "Transparencia final"),
         ("p", "Nao ha URL publica ficticia declarada. A demo local e o fallback foram explicitamente marcados; a chave de IA e a publicacao exigem acoes do aluno/ambiente."),
     ]
