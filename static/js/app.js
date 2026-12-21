@@ -152,7 +152,26 @@ window.EstudosApp = (() => {
         return String(raw);
     }
 
-    function renderCronograma(containerEl, rawCronograma) {
+    function carregarChecklist(planoId) {
+        if (!planoId) return {};
+        try {
+            const raw = localStorage.getItem(`checklist-plano-${planoId}`);
+            return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (_err) {
+            return {};
+        }
+    }
+
+    function salvarChecklist(planoId, state) {
+        if (!planoId) return;
+        try {
+            localStorage.setItem(`checklist-plano-${planoId}`, JSON.stringify(state));
+        } catch (_err) {
+            // O checklist continua funcional na sessao mesmo sem armazenamento.
+        }
+    }
+
+    function renderCronograma(containerEl, rawCronograma, planoId = null) {
         clearElement(containerEl);
         const parsed = parseCronograma(rawCronograma);
 
@@ -177,7 +196,9 @@ window.EstudosApp = (() => {
             }
 
             if (parsed.blocos.length > 0) {
+                const checklist = carregarChecklist(planoId);
                 const grid = el("div", { className: "blocks-grid" });
+                let blocoIndex = 0;
                 for (const bloco of parsed.blocos) {
                     const card = el("article", { className: "block-card" });
                     const header = el("div", { className: "block-card-header" });
@@ -200,12 +221,27 @@ window.EstudosApp = (() => {
                     }
 
                     if (Array.isArray(bloco.atividades) && bloco.atividades.length > 0) {
-                        const ul = el("ul", { className: "block-activities" });
+                        const ul = el("ul", { className: "block-activities checklist-list" });
+                        let atividadeIndex = 0;
                         for (const ativ of bloco.atividades) {
-                            ul.appendChild(el("li", { text: ativ }));
+                            const key = `${blocoIndex}-${atividadeIndex}`;
+                            const li = el("li", { className: "checklist-item" });
+                            const checkbox = el("input", { attrs: { type: "checkbox" } });
+                            checkbox.checked = checklist[key] === true;
+                            checkbox.addEventListener("change", () => {
+                                checklist[key] = checkbox.checked;
+                                salvarChecklist(planoId, checklist);
+                            });
+                            li.appendChild(el("label", {}, [
+                                checkbox,
+                                el("span", { text: ativ })
+                            ]));
+                            ul.appendChild(li);
+                            atividadeIndex += 1;
                         }
                         card.appendChild(ul);
                     }
+                    blocoIndex += 1;
 
                     grid.appendChild(card);
                 }

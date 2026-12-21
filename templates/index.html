@@ -253,6 +253,42 @@
         }
     }
 
+    function imprimirPlano(p) {
+        let area = document.getElementById("areaImpressao");
+        if (!area) {
+            area = document.createElement("div");
+                    area.id = "areaImpressao";
+                    area.className = "area-impressao";
+                    document.body.appendChild(area);
+        }
+        app.clearElement(area);
+
+        const cabecalho = app.el("header", { className: "impressao-cabecalho" }, [
+            app.el("h1", { text: `Plano de Estudos - ${p.materia}` }),
+            app.el("p", { text: `Objetivo: ${p.objetivo}` }),
+            app.el("p", { text: `${p.horas_disponiveis} horas por semana` })
+        ]);
+        if (Array.isArray(p.assuntos) && p.assuntos.length > 0) {
+            cabecalho.appendChild(app.el("p", { text: `Assuntos: ${p.assuntos.join(" · ")}` }));
+        }
+        area.appendChild(cabecalho);
+
+        const cronograma = app.el("div", { className: "impressao-cronograma" });
+        app.renderCronograma(
+            cronograma,
+            p.cronograma_estruturado || p.cronograma_ia || p.cronograma,
+            p.id
+        );
+        area.appendChild(cronograma);
+
+        document.body.classList.add("imprimindo-plano");
+        window.print();
+        setTimeout(() => {
+            document.body.classList.remove("imprimindo-plano");
+            app.clearElement(area);
+        }, 1000);
+    }
+
     async function carregarHistorico() {
         app.clearElement(listaHistorico);
         listaHistorico.appendChild(app.el("p", { className: "form-hint", text: "Carregando seus planos..." }));
@@ -318,14 +354,23 @@
             });
             deleteBtn.addEventListener("click", () => excluirPlano(p, deleteBtn));
 
-            top.appendChild(meta);
-            top.appendChild(deleteBtn);
+                        const printBtn = app.el("button", {
+                            className: "btn btn-sm btn-secondary",
+                            text: "Imprimir / Salvar PDF",
+                            attrs: { type: "button", "aria-label": `Imprimir plano de ${p.materia}` }
+                        });
+                        printBtn.addEventListener("click", () => imprimirPlano(p));
+
+                        const actions = app.el("div", { className: "history-actions" }, [printBtn, deleteBtn]);
+
+                        top.appendChild(meta);
+                        top.appendChild(actions);
             item.appendChild(top);
 
             const details = app.el("details", { className: "history-details" });
             details.appendChild(app.el("summary", { text: "Ver cronograma completo" }));
             const detailsBody = app.el("div", { className: "history-details-body" });
-            app.renderCronograma(detailsBody, p.cronograma_json || p.cronograma_ia || p.cronograma);
+            app.renderCronograma(detailsBody, p.cronograma_estruturado || p.cronograma_ia || p.cronograma, p.id);
             details.appendChild(detailsBody);
 
             item.appendChild(details);
@@ -396,7 +441,7 @@
                 assuntosResultado.hidden = true;
             }
 
-            app.renderCronograma(conteudoResultado, res.data.cronograma);
+            app.renderCronograma(conteudoResultado, res.data.cronograma_estruturado || res.data.cronograma, res.data.id);
             areaResultado.hidden = false;
             app.showBanner(feedback, "Cronograma gerado e salvo no seu histórico!", "success");
             await carregarHistorico();

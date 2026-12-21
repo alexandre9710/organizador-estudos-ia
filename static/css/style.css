@@ -711,6 +711,93 @@ label {
     margin-top: 0.75rem;
 }
 
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.block-activities.checklist-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.checklist-item {
+    margin-top: 0.35rem;
+}
+
+.checklist-item label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    cursor: pointer;
+}
+
+.checklist-item input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin: 0.18rem 0 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+
+.checklist-item input:checked + span {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+}
+
+#areaImpressao {
+    display: none;
+}
+
+@media print {
+    body > *:not(#areaImpressao) {
+        display: none !important;
+    }
+
+    #areaImpressao {
+        display: block !important;
+    }
+
+    @page {
+        margin: 12mm;
+    }
+
+    .area-impressao {
+        color: #111;
+        background: #fff;
+    }
+
+    .impressao-cabecalho {
+        border-bottom: 2px solid #333;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .impressao-cabecalho h1 {
+        font-size: 1.5rem;
+        margin: 0 0 0.35rem;
+    }
+
+    .impressao-cabecalho p {
+        margin: 0.15rem 0;
+    }
+
+    .block-card,
+    .checklist-item,
+    .block-activities {
+        break-inside: avoid;
+    }
+
+    .checklist-item input[type="checkbox"] {
+        accent-color: #000;
+    }
+}
+
 .empty-state {
     background: var(--bg-subtle);
     border: 1px dashed var(--border);
