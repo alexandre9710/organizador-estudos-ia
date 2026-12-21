@@ -150,6 +150,12 @@ main:focus {
     min-width: 0;
 }
 
+.auth-layout .site-header .brand-title {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+}
+
 .nav-actions {
     display: flex;
     flex-wrap: wrap;
