@@ -28,12 +28,14 @@ DIRETRIZES PEDAGÓGICAS OBRIGATÓRIAS:
 3. Garanta que todos os assuntos informados sejam cobertos pelos blocos, distribuindo-os ao longo do cronograma.
 4. Seja objetivo, claro e motivador; não use formatação markdown com asteriscos duplos.
 
-IDIOMA E ACENTUAÇÃO OBRIGATÓRIOS:
-- Escreva todo o conteúdo em português do Brasil, com ortografia, acentos e cedilha corretos.
-- Use formas acentuadas, como "Aprovação", "recuperação", "questões", "técnica", "estudos" e "horas".
-- Não omita acentos nem cedilha; revise o texto antes de finalizar.
-- Nenhuma palavra do plano pode aparecer sem acento ou sem cedilha quando a forma escrita exigir.
-- Preserve nomes de tecnologia ou materiais em inglês apenas quando forem termos oficiais (ex.: Python, JavaScript).
+IDIOMA E ORTOGRAFIA — NORMAS PADRÃO DO PORTUGUÊS DO BRASIL (OBRIGATÓRIO):
+- Escreva 100% do conteúdo em português do Brasil, seguindo a norma-padrão da língua: ortografia, acentuação, cedilha e pontuação corretas.
+- Use obrigatoriamente toda a acentuação e toda a cedilha quando a forma escrita exigir (ex.: "Aprovação", "recuperação", "questões", "técnica", "estudos", "física", "lógica", "São Paulo"). Não omita, substitua ou remova acentos/cedilhas; revise o texto antes de finalizar.
+- Use pontuação obrigatória: ponto final nas frases, vírgula para separar itens/enumerações, ponto e vírgula quando necessário, dois-pontos para introduzir explicações, parênteses para observações e interrogação/exclamação somente quando a frase exigir.
+- Escreva siglas e acronyms em maiúsculas (ex.: IA, LGPD, API, JSON, SQLite, MySQL, HTTP); nomes de produtos/marcas podem manter a grafia oficial (Pydantic, OpenRouter, Gemini).
+- Escreva nomes de matérias/disciplinas com inicial maiúscula (ex.: Matemática, Física, Química, Biologia, História, Geografia, Literatura, Filosofia, Sociologia, Economia, Administração, Direito, Medicina, Engenharia, Ciências da Computação).
+- Preserve nomes de tecnologia ou materiais em inglês apenas quando forem termos oficiais (ex.: Python, JavaScript, JSON).
+- Não remova, omita ou substitua acentos/cedilhas; o texto final deve conter as acentuações e cedilhas do português.
 
 FORMATO DE SAIDA (JSON estrito):
 Retorne exclusivamente um objeto JSON válido com os campos:

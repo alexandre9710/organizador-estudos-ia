@@ -25,34 +25,24 @@
         <form id="formPlano" novalidate>
             <div class="form-group">
                             <label for="materia">Matéria ou tecnologia</label>
-                            <input type="text"
-                                   id="materia"
-                                   name="materia"
-                                   class="form-control"
-                                   list="materiaSugestoes"
-                                   placeholder="Ex: Python, Banco de Dados ou outra matéria"
-                                   autocomplete="off"
-                                   aria-autocomplete="list"
-                                   aria-describedby="materiaHint materiaError"
-                                   aria-invalid="false"
-                                   required>
+                            <div class="materia-combobox">
+                                <input type="text"
+                                       id="materia"
+                                       name="materia"
+                                       class="form-control"
+                                       placeholder="Ex: Python, Banco de Dados ou outra matéria"
+                                       autocomplete="off"
+                                       role="combobox"
+                                       aria-autocomplete="list"
+                                       aria-haspopup="listbox"
+                                       aria-expanded="false"
+                                       aria-controls="materiaLista"
+                                       aria-describedby="materiaHint materiaError"
+                                       aria-invalid="false"
+                                       required>
+                                <ul id="materiaLista" class="materia-combobox-list" role="listbox" aria-label="Sugestões de matéria ou tecnologia" hidden></ul>
+                            </div>
                             <p id="materiaHint" class="form-hint">Digite para ver as sugestões ou escreva uma matéria nova.</p>
-                            <datalist id="materiaSugestoes">
-                                <option value="Python"></option>
-                                <option value="Banco de Dados"></option>
-                                <option value="SQL"></option>
-                                <option value="JavaScript"></option>
-                                <option value="React"></option>
-                                <option value="Java"></option>
-                                <option value="C#"></option>
-                                <option value="Git e GitHub"></option>
-                                <option value="Testes Automatizados"></option>
-                                <option value="Inglês"></option>
-                                <option value="Inglês Técnico"></option>
-                                <option value="Matemática"></option>
-                                <option value="Cálculo I"></option>
-                                <option value="Física"></option>
-                            </datalist>
                             <p id="materiaError" class="field-error"></p>
                         </div>
 
@@ -214,7 +204,132 @@
     }
 
     materiaInput.addEventListener("input", () => app.clearFieldError(materiaInput, materiaError));
-        objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
+
+    const materiaLista = document.getElementById("materiaLista");
+    const MATERIA_SUGESTOES = [
+        "Python",
+        "Banco de Dados",
+        "SQL",
+        "JavaScript",
+        "React",
+        "Java",
+        "C#",
+        "Git e GitHub",
+        "Testes Automatizados",
+        "Inglês",
+        "Inglês Técnico",
+        "Matemática",
+        "Cálculo I",
+        "Física"
+    ];
+    let materiaSugestoesAtuais = [];
+    let materiaIndiceAtiva = -1;
+
+    function renderizarSugestoes(filtro = "") {
+        const busca = filtro.trim().toLocaleLowerCase("pt-BR");
+        materiaSugestoesAtuais = MATERIA_SUGESTOES.filter((item) =>
+            !busca || item.toLocaleLowerCase("pt-BR").includes(busca)
+        );
+        materiaIndiceAtiva = -1;
+        app.clearElement(materiaLista);
+
+        if (materiaSugestoesAtuais.length === 0) {
+            materiaLista.hidden = true;
+            materiaInput.setAttribute("aria-expanded", "false");
+            materiaInput.removeAttribute("aria-activedescendant");
+            return;
+        }
+
+        materiaSugestoesAtuais.forEach((item, index) => {
+            const opcao = document.createElement("li");
+            opcao.id = `materia-opcao-${index}`;
+            opcao.setAttribute("role", "option");
+            opcao.setAttribute("aria-selected", "false");
+            opcao.dataset.value = item;
+            opcao.textContent = item;
+            materiaLista.appendChild(opcao);
+        });
+
+        materiaLista.hidden = false;
+        materiaInput.setAttribute("aria-expanded", "true");
+    }
+
+    function fecharSugestoes() {
+        materiaLista.hidden = true;
+        materiaIndiceAtiva = -1;
+        materiaInput.setAttribute("aria-expanded", "false");
+        materiaInput.removeAttribute("aria-activedescendant");
+    }
+
+    function ativarSugestao(indice) {
+        if (materiaIndiceAtiva >= 0) {
+            const anterior = materiaLista.children[materiaIndiceAtiva];
+            anterior?.setAttribute("aria-selected", "false");
+        }
+        materiaIndiceAtiva = indice;
+        const opcao = materiaLista.children[indice];
+        if (!opcao) return;
+        opcao.setAttribute("aria-selected", "true");
+        materiaInput.setAttribute("aria-activedescendant", opcao.id);
+        opcao.scrollIntoView({ block: "nearest" });
+    }
+
+    function selecionarSugestao(valor) {
+        materiaInput.value = valor;
+        fecharSugestoes();
+        app.clearFieldError(materiaInput, materiaError);
+    }
+
+    materiaInput.addEventListener("input", () => renderizarSugestoes(materiaInput.value));
+    materiaInput.addEventListener("focus", () => renderizarSugestoes(materiaInput.value));
+    materiaInput.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (materiaLista.hidden) renderizarSugestoes(materiaInput.value);
+            if (!materiaLista.hidden) {
+                const proximo = materiaIndiceAtiva < materiaSugestoesAtuais.length - 1
+                    ? materiaIndiceAtiva + 1
+                    : 0;
+                ativarSugestao(proximo);
+            }
+            return;
+        }
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+            if (materiaLista.hidden) renderizarSugestoes(materiaInput.value);
+            if (!materiaLista.hidden) {
+                const proximo = materiaIndiceAtiva <= 0
+                    ? materiaSugestoesAtuais.length - 1
+                    : materiaIndiceAtiva - 1;
+                ativarSugestao(proximo);
+            }
+            return;
+        }
+        if (event.key === "Enter") {
+            if (!materiaLista.hidden && materiaIndiceAtiva >= 0) {
+                event.preventDefault();
+                selecionarSugestao(materiaSugestoesAtuais[materiaIndiceAtiva]);
+            }
+            return;
+        }
+        if (event.key === "Escape" && !materiaLista.hidden) {
+            event.preventDefault();
+            fecharSugestoes();
+        }
+    });
+    materiaLista.addEventListener("pointerdown", (event) => event.preventDefault());
+    materiaLista.addEventListener("click", (event) => {
+        const opcao = event.target.closest("[role='option']");
+        if (opcao) selecionarSugestao(opcao.dataset.value);
+    });
+    document.addEventListener("pointerdown", (event) => {
+        if (!materiaInput.contains(event.target) && !materiaLista.contains(event.target)) {
+            fecharSugestoes();
+        }
+    });
+    materiaInput.addEventListener("blur", () => window.setTimeout(fecharSugestoes, 120));
+
+    objetivoInput.addEventListener("input", () => app.clearFieldError(objetivoInput, objetivoError));
     horasInput.addEventListener("input", () => app.clearFieldError(horasInput, horasError));
     assuntoInput.addEventListener("input", () => app.clearFieldError(assuntoInput, assuntosError));
     btnAddAssunto.addEventListener("click", adicionarAssunto);
@@ -381,8 +496,9 @@
     }
 
     formPlano.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        app.showBanner(feedback, "");
+            event.preventDefault();
+            fecharSugestoes();
+            app.showBanner(feedback, "");
 
         const materia = materiaInput.value.trim();
                 const objetivo = objetivoInput.value.trim();
@@ -452,7 +568,7 @@
     });
 
     renderizarAssuntos();
-        document.addEventListener("DOMContentLoaded", carregarHistorico);
+    document.addEventListener("DOMContentLoaded", carregarHistorico);
 })();
 </script>
 {% endblock %}

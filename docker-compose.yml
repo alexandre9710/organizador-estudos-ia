@@ -1,7 +1,7 @@
 # ==============================================================================
 # docker-compose.yml - Organizador de Estudos com IA
-# NOTA: Configuracao opcional. NAO foi executada nem validada neste ambiente
-# Windows sem admin/Docker. O padrao local da aplicacao e SQLite.
+# NOTA: Configuração opcional. NÃO foi executada nem validada neste ambiente
+# Windows sem admin/Docker. O padrão local da aplicação é SQLite.
 # ==============================================================================
 
 services:

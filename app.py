@@ -33,7 +33,7 @@ def _login_required_api(fn: Callable[..., Any]) -> Callable[..., Any]:
     @wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if "usuario_id" not in session:
-            return jsonify({"erro": "Sessao expirada ou nao autenticada. Faca login novamente."}), 401
+            return jsonify({"erro": "Sessão expirada ou não autenticada. Faça login novamente."}), 401
         return fn(*args, **kwargs)
 
     return wrapper
@@ -43,7 +43,7 @@ def _admin_required_api(fn: Callable[..., Any]) -> Callable[..., Any]:
     @wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if "usuario_id" not in session:
-            return jsonify({"erro": "Sessao expirada ou nao autenticada. Faca login novamente."}), 401
+            return jsonify({"erro": "Sessão expirada ou não autenticada. Faça login novamente."}), 401
         if session.get("tipo") != "admin":
             return jsonify({"erro": "Acesso negado."}), 403
         return fn(*args, **kwargs)
@@ -126,7 +126,7 @@ def create_app(
             return jsonify({"erro": "Content-Type deve ser application/json."}), 415
         dados = _require_json_payload()
         if dados is None:
-            return jsonify({"erro": "JSON invalido."}), 400
+            return jsonify({"erro": "JSON inválido."}), 400
 
         try:
             payload = validate_cadastro(dados)
@@ -145,11 +145,11 @@ def create_app(
                 conn.commit()
             finally:
                 cursor.close()
-            return jsonify({"mensagem": "Cadastro realizado com sucesso! Faca login para continuar."}), 201
+            return jsonify({"mensagem": "Cadastro realizado com sucesso! Faça login para continuar."}), 201
         except DatabaseIntegrityError:
-            return jsonify({"erro": "Este e-mail ja esta cadastrado."}), 409
+            return jsonify({"erro": "Este e-mail já está cadastrado."}), 409
         except Exception:
-            logger.exception("Erro interno ao cadastrar usuario.")
+            logger.exception("Erro interno ao cadastrar usuário.")
             return jsonify({"erro": "Erro interno ao processar cadastro."}), 500
 
     @app.route("/api/login", methods=["POST"])
@@ -158,7 +158,7 @@ def create_app(
             return jsonify({"erro": "Content-Type deve ser application/json."}), 415
         dados = _require_json_payload()
         if dados is None:
-            return jsonify({"erro": "JSON invalido."}), 400
+            return jsonify({"erro": "JSON inválido."}), 400
 
         try:
             email, senha = validate_login(dados)
@@ -186,9 +186,9 @@ def create_app(
                 session["tipo"] = usuario["tipo"]
                 session.permanent = bool(lembrar)
                 return jsonify({"tipo": usuario["tipo"]}), 200
-            return jsonify({"erro": "Usuario/E-mail ou senha incorretos."}), 401
+            return jsonify({"erro": "Usuário/e-mail ou senha incorretos."}), 401
         except Exception:
-            logger.exception("Erro interno ao autenticar usuario.")
+            logger.exception("Erro interno ao autenticar usuário.")
             return jsonify({"erro": "Erro interno ao realizar login."}), 500
 
     @app.route("/api/logout", methods=["POST"])
@@ -204,11 +204,11 @@ def create_app(
             return jsonify({"erro": "Content-Type deve ser application/json."}), 415
         dados = _require_json_payload()
         if dados is None:
-            return jsonify({"erro": "JSON invalido."}), 400
+            return jsonify({"erro": "JSON inválido."}), 400
 
         limiter_key = f"user:{session['usuario_id']}:{request.remote_addr or 'local'}"
         if not rate_limiter.is_allowed(limiter_key):
-            return jsonify({"erro": "Limite de requisicoes excedido. Tente novamente em 1 minuto."}), 429
+            return jsonify({"erro": "Limite de requisições excedido. Tente novamente em 1 minuto."}), 429
 
         try:
             plano_input = validate_plano_input(dados)
@@ -240,8 +240,8 @@ def create_app(
             planos = plan_service.listar_planos_usuario(conn, int(session["usuario_id"]))
             return jsonify(planos), 200
         except Exception:
-            logger.exception("Erro interno ao listar historico de planos.")
-            return jsonify({"erro": "Erro interno ao carregar historico."}), 500
+            logger.exception("Erro interno ao listar histórico de planos.")
+            return jsonify({"erro": "Erro interno ao carregar histórico."}), 500
 
     @app.route("/api/planos/<int:plano_id>", methods=["DELETE"])
     @_login_required_api
@@ -250,9 +250,9 @@ def create_app(
             conn = get_db()
             status = plan_service.excluir_plano_usuario(conn, plano_id, int(session["usuario_id"]))
             if status == "not_found":
-                return jsonify({"erro": "Plano nao encontrado."}), 404
+                return jsonify({"erro": "Plano não encontrado."}), 404
             if status == "forbidden":
-                return jsonify({"erro": "Voce nao tem permissao para excluir este plano."}), 403
+                return jsonify({"erro": "Você não tem permissão para excluir este plano."}), 403
             return jsonify({"mensagem": "Plano removido com sucesso."}), 200
         except Exception:
             logger.exception("Erro interno ao excluir plano.")
@@ -274,7 +274,7 @@ def create_app(
     @_admin_required_api
     def excluir_usuario(user_id: int) -> Any:
         if int(user_id) == int(session["usuario_id"]):
-            return jsonify({"erro": "Voce nao pode excluir sua propria conta de admin!"}), 400
+            return jsonify({"erro": "Você não pode excluir sua própria conta de admin!"}), 400
         try:
             conn = get_db()
             cursor = conn.cursor()
@@ -282,13 +282,13 @@ def create_app(
                 cursor.execute("DELETE FROM usuarios WHERE id = %s", (user_id,))
                 conn.commit()
                 if cursor.rowcount == 0:
-                    return jsonify({"erro": "Usuario nao encontrado."}), 404
+                    return jsonify({"erro": "Usuário não encontrado."}), 404
             finally:
                 cursor.close()
-            return jsonify({"mensagem": "Usuario removido com sucesso."}), 200
+            return jsonify({"mensagem": "Usuário removido com sucesso."}), 200
         except Exception:
-            logger.exception("Erro interno ao excluir usuario.")
-            return jsonify({"erro": "Erro interno ao excluir usuario."}), 500
+            logger.exception("Erro interno ao excluir usuário.")
+            return jsonify({"erro": "Erro interno ao excluir usuário."}), 500
 
     return app
 

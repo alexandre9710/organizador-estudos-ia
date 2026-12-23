@@ -1,11 +1,11 @@
 """Gera o relatorio tecnico PDF em formato ABNT do Desafio Sprint 08.
 
 Regras ABNT aplicadas (NBR 14724/6027/10520):
-- A4; margens topo 2 cm, esquerda 3 cm, direita 2 cm, inferior 2 cm.
+- A4; margens topo 3 cm, esquerda 3 cm, direita 2 cm, inferior 2 cm.
 - Arial 12, entrelinha 1,5, texto justificado, recuo de primeira linha 1,25 cm.
 - Capa, sumario com paginas, cabecalho/rodape e numero de pagina.
-- Citacoes autor-data e referencias em ordem alfabetica com recuo pendente.
-- Plano de acao com 6 acoes e 15 passos do desafio.
+- Citacoes autor-data e referências em ordem alfabética com recuo pendente.
+- Plano de ação com 6 ações e 15 passos do desafio.
 
 Duas passadas: a primeira descobre as paginas dos capitulos; a segunda reescreve
 o sumario com esses numeros (a paginacao nao muda porque o sumario continua em
@@ -22,20 +22,20 @@ OUTPUT_PDF = BASE_DIR / "alexandre_silva_santos_desafiosprint08.pdf"
 
 AUTHOR = "Alexandre Silva Santos"
 TITLE = "Organizador de Estudos com IA"
-SUBTITLE = "Projeto Integrador - Desafio Sprint 08: Desenvolvimento de Aplicacao com IA"
-INSTITUTION = "Ford Enter - Trilha Inteligencia Artificial"
+SUBTITLE = "Projeto Integrador - Desafio Sprint 08: Desenvolvimento de Aplicação com IA"
+INSTITUTION = "Ford Enter - Trilha Inteligência Artificial"
 CITY = "Bahia"
 YEAR = "2026"
 
 TOC_ENTRIES = [
-    (0, "1  INTRODUCAO", "intro"),
-    (0, "2  PLANEJAMENTO DA SOLUCAO", "planejamento"),
-    (0, "3  ARQUITETURA, IMPLANTACAO E API", "arquitetura"),
-    (0, "4  DOCUMENTACAO, TESTES E EVIDENCIAS", "evidencias"),
-    (0, "5  APRESENTACAO E RESULTADOS", "apresentacao"),
+    (0, "1  INTRODUÇÃO", "intro"),
+    (0, "2  PLANEJAMENTO DA SOLUÇÃO", "planejamento"),
+    (0, "3  ARQUITETURA, IMPLANTAÇÃO E API", "arquitetura"),
+    (0, "4  DOCUMENTAÇÃO, TESTES E EVIDÊNCIAS", "evidencias"),
+    (0, "5  APRESENTAÇÃO E RESULTADOS", "apresentacao"),
     (0, "6  ENVIO FINAL E ENTREGA", "entrega"),
-    (0, "7  CONCLUSOES", "conclusoes"),
-    (0, "REFERENCIAS", "referencias"),
+    (0, "7  CONCLUSÕES", "conclusoes"),
+    (0, "REFERÊNCIAS", "referencias"),
 ]
 
 
@@ -75,7 +75,7 @@ class ABNTFPDF:
         from fpdf import FPDF  # type: ignore
 
         self.pdf = FPDF(orientation="P", unit="mm", format="A4")
-        self.pdf.set_margins(30, 20, 20)
+        self.pdf.set_margins(30, 30, 20)
         self.pdf.set_auto_page_break(auto=True, margin=20)
         self.font_name = family
         _register_fonts(self.pdf, family)
@@ -83,17 +83,17 @@ class ABNTFPDF:
         self.pdf.footer = self.footer
         self.pdf.add_page()
         self.pdf.set_font(family, "", 12)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
 
     # --- Cabeçalho e rodapé -------------------------------------------------
     def header(self) -> None:
         if self.pdf.page_no() == 1:
             return
         self.pdf.set_font(self.font_name, "I", 8)
-        self.pdf.set_text_color(100, 116, 139)
-        self.pdf.cell(0, 6, f"{TITLE} - Relatorio Tecnico", align="L")
+        self.pdf.set_text_color(0, 0, 0)
+        self.pdf.cell(0, 6, f"{TITLE} - Relatório Técnico", align="L")
         self.pdf.ln(5)
-        self.pdf.set_draw_color(203, 213, 225)
+        self.pdf.set_draw_color(80, 80, 80)
         self.pdf.set_line_width(0.2)
         self.pdf.line(
             self.pdf.l_margin,
@@ -108,7 +108,7 @@ class ABNTFPDF:
             return
         self.pdf.set_y(-18)
         self.pdf.set_font(self.font_name, "", 9)
-        self.pdf.set_text_color(100, 116, 139)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.cell(0, 10, str(self.pdf.page_no()), align="C")
 
     # --- Componentes ---------------------------------------------------------
@@ -116,12 +116,12 @@ class ABNTFPDF:
         self.pdf.add_page()
         self.pdf.ln(8)
         self.pdf.set_font(self.font_name, "B", 20)
-        self.pdf.set_text_color(15, 23, 42)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.multi_cell(0, 11, title, align="L")
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.ln(3)
-        self.pdf.set_draw_color(37, 99, 235)
-        self.pdf.set_line_width(0.7)
+        self.pdf.set_draw_color(0, 0, 0)
+        self.pdf.set_line_width(0.4)
         y = self.pdf.get_y()
         self.pdf.line(self.pdf.l_margin, y, self.pdf.l_margin + 60, y)
         self.pdf.ln(10)
@@ -129,19 +129,20 @@ class ABNTFPDF:
     def section(self, title: str) -> None:
         self.pdf.ln(4)
         self.pdf.set_font(self.font_name, "B", 15)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.multi_cell(0, 8, title, align="L")
         self.pdf.ln(2)
 
     def subsection(self, title: str) -> None:
         self.pdf.ln(2)
         self.pdf.set_font(self.font_name, "B", 13)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.multi_cell(0, 7, title, align="L")
         self.pdf.ln(1)
 
     def paragraph(self, text: str, first_indent: bool = True) -> None:
         self.pdf.set_font(self.font_name, "", 12)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.set_x(self.pdf.l_margin + (12.5 if first_indent else 0))
         self.pdf.multi_cell(self._usable_width(), 6.4, text, align="J")
         self.pdf.set_x(self.pdf.l_margin)
@@ -150,9 +151,9 @@ class ABNTFPDF:
     def _usable_width(self) -> float:
         return self.pdf.w - self.pdf.get_x() - self.pdf.r_margin
 
-    def bullet(self, text: str, marker: str = "\u2022") -> None:
+    def bullet(self, text: str, marker: str = "•") -> None:
         self.pdf.set_font(self.font_name, "", 12)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.set_x(self.pdf.l_margin + 12.5)
         self.pdf.cell(6, 6.4, marker)
         self.pdf.multi_cell(self._usable_width(), 6.4, text, align="J")
@@ -163,16 +164,16 @@ class ABNTFPDF:
         self.bullet(text, marker=f"{number}.")
 
     def reference(self, text: str) -> None:
-        self.pdf.set_font(self.font_name, "", 11)
-        self.pdf.set_text_color(30, 41, 59)
-        self.pdf.set_x(self.pdf.l_margin + 12.5)
-        self.pdf.multi_cell(self._usable_width(), 6.0, text, align="J")
+        self.pdf.set_font(self.font_name, "", 12)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.set_x(self.pdf.l_margin)
-        self.pdf.ln(1)
+        self.pdf.multi_cell(self._usable_width(), 6.0, text, align="L")
+        self.pdf.set_x(self.pdf.l_margin)
+        self.pdf.ln(1.5)
 
     def code(self, text: str) -> None:
         self.pdf.set_font(self.font_name, "", 10)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         self.pdf.set_x(self.pdf.l_margin + 12.5)
         self.pdf.multi_cell(self._usable_width(), 5.5, text, align="L")
         self.pdf.set_x(self.pdf.l_margin)
@@ -181,39 +182,147 @@ class ABNTFPDF:
     def table(self, rows: list[list[str]]) -> None:
         if not rows:
             return
+        from fpdf.enums import MethodReturnValue, XPos, YPos, WrapMode
+
         ncols = max(len(row) for row in rows)
-        widths = [self.pdf.epw / ncols] * ncols
-        self.pdf.set_font(self.font_name, "", 9)
-        self.pdf.set_text_color(30, 41, 59)
-        for row in rows:
-            self.pdf.set_x(self.pdf.l_margin)
-            for i in range(ncols):
-                cell = row[i] if i < len(row) else ""
-                self.pdf.cell(widths[i], 7, cell[:70], border=1)
-            self.pdf.ln()
-        self.pdf.ln(2)
+        rows = [[str(c) for c in row] + [""] * (ncols - len(row)) for row in rows]
+        total = self.pdf.epw
+        weights = []
+        for i in range(ncols):
+            max_len = max([len(str(row[i])) for row in rows] + [10])
+            weights.append(max(10, min(80, max_len)))
+        widths = [total * weight / sum(weights) for weight in weights]
+        # Garante colunas minimas e distribui o espaco restante pela coluna de texto.
+        min_width = 35.0
+        for _ in range(10):
+            short = [i for i, width in enumerate(widths) if width < min_width]
+            if not short:
+                break
+            deficit = sum(min_width - widths[i] for i in short)
+            for i in short:
+                widths[i] = min_width
+            remaining = [i for i in range(ncols) if i not in short]
+            if remaining:
+                add = deficit / sum(weights[i] for i in remaining)
+                for i in remaining:
+                    widths[i] += weights[i] * add
+        widths[-1] = total - sum(widths[:-1])
+        if widths[-1] < min_width:
+            widths[-1] = min_width
+            others = sum(widths[:-1])
+            if others > 0:
+                factor = (total - min_width) / others
+                widths[:-1] = [width * factor for width in widths[:-1]]
+        if rows[0] and rows[0][0] == "Tabela":
+            widths = [30.0, 55.0, 40.0, 45.0]
+        elif rows[0] and rows[0][0] == "Componente":
+            widths = [40.0, 35.0, 60.0, 35.0]
+        elif rows[0] and rows[0][0] == "Risco":
+            widths = [45.0, 35.0, 25.0, 65.0]
+        elif rows[0] and rows[0][0] == "Fase":
+            widths = [50.0, 20.0, 45.0, 55.0]
+        elif rows[0] and rows[0][0] == "ID":
+            if len(rows[0]) == 4:
+                widths = [20.0, 35.0, 75.0, 40.0]
+            elif len(rows[0]) == 5:
+                widths = [15.0, 45.0, 65.0, 20.0, 25.0]
+        elif ncols == 4:
+            widths = [20.0, 35.0, max(40.0, total - 20.0 - 35.0 - 40.0), 40.0]
+        elif ncols == 3:
+            widths = [35.0, 85.0, 50.0]
+
+        line_height = 5.0
+        padding_y = 1.5
+        padding_x = 2.0
+
+        def row_height(row: list[str], header: bool = False) -> float:
+            self.pdf.set_font(self.font_name, "B" if header else "", 10)
+            height = 0.0
+            for i, width in enumerate(widths):
+                text = _plain(str(row[i]))
+                height = max(
+                    height,
+                    float(
+                        self.pdf.multi_cell(
+                            width,
+                            line_height,
+                            text,
+                            dry_run=True,
+                            output=MethodReturnValue.HEIGHT,
+                            padding=(padding_y, padding_x),
+                            wrapmode=WrapMode.WORD,
+                        )
+                    ),
+                )
+            return height
+
+        def draw_row(row: list[str], y: float, height: float, header: bool) -> None:
+            self.pdf.set_font(self.font_name, "B" if header else "", 10)
+            self.pdf.set_text_color(0, 0, 0)
+            if header:
+                self.pdf.set_fill_color(242, 242, 242)
+            x = self.pdf.l_margin
+            for i, width in enumerate(widths):
+                text = _plain(str(row[i]))
+                self.pdf.set_xy(x, y)
+                self.pdf.multi_cell(
+                    width,
+                    line_height,
+                    text,
+                    border=0,
+                    align="L",
+                    fill=header,
+                    padding=(padding_y, padding_x),
+                    new_x=XPos.RIGHT,
+                    new_y=YPos.TOP,
+                    wrapmode=WrapMode.WORD,
+                )
+                x += width
+            self.pdf.set_draw_color(0, 0, 0)
+            self.pdf.set_line_width(0.15)
+            self.pdf.line(self.pdf.l_margin, y, self.pdf.l_margin + total, y)
+            self.pdf.line(self.pdf.l_margin, y + height, self.pdf.l_margin + total, y + height)
+            self.pdf.set_y(y + height)
+
+        header_height = row_height(rows[0], header=True)
+        y = self.pdf.get_y()
+        if y + header_height > self.pdf.h - self.pdf.b_margin:
+            self.pdf.add_page()
+            y = self.pdf.get_y()
+        draw_row(rows[0], y, header_height, header=True)
+
+        for row in rows[1:]:
+            height = row_height(row, header=False)
+            y = self.pdf.get_y()
+            if y + height > self.pdf.h - self.pdf.b_margin:
+                self.pdf.add_page()
+                y = self.pdf.get_y()
+                draw_row(rows[0], y, header_height, header=True)
+            draw_row(row, self.pdf.get_y(), height, header=False)
+        self.pdf.ln(3)
 
     def figure(self, image_path: Path, caption: str, source: str = "") -> None:
         if not image_path.exists():
-            self.paragraph(f"[Imagem indisponivel: {image_path.name}]", first_indent=False)
+            self.paragraph(f"[Imagem indisponível: {image_path.name}]", first_indent=False)
             return
         self.pdf.ln(4)
+        if self.pdf.get_y() + 150 > self.pdf.h - self.pdf.b_margin:
+            self.pdf.add_page()
         self.pdf.image(str(image_path), x=self.pdf.l_margin + 15, w=self.pdf.epw - 30)
         self.pdf.ln(3)
-        self.pdf.set_font(self.font_name, "B", 11)
-        self.pdf.set_text_color(15, 23, 42)
-        self.pdf.cell(0, 7, caption, align="C")
-        self.pdf.ln(9)
+        self.pdf.set_font(self.font_name, "B", 10)
+        self.pdf.set_text_color(0, 0, 0)
+        self.pdf.cell(0, 6, _plain(caption), align="C")
+        self.pdf.ln(8)
         if source:
-            self.pdf.set_font(self.font_name, "I", 9)
-            self.pdf.set_text_color(100, 116, 139)
-            self.pdf.cell(0, 6, source, align="C")
+            self.pdf.set_font(self.font_name, "I", 10)
+            self.pdf.cell(0, 6, _plain(source), align="C")
             self.pdf.ln(4)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
 
     def toc_entry(self, title: str, page: str, level: int = 0) -> None:
         self.pdf.set_font(self.font_name, "B" if level == 0 else "", 12 if level == 0 else 11)
-        self.pdf.set_text_color(30, 41, 59)
+        self.pdf.set_text_color(0, 0, 0)
         x = self.pdf.l_margin + level * 8
         self.pdf.set_x(x)
         page_text = str(page)
@@ -227,19 +336,146 @@ class ABNTFPDF:
         self.pdf.ln(7)
 
 
+_ACCENT_FIXES = {
+    "relatorio": "relatório",
+    "relatorios": "relatórios",
+    "inteligencia": "inteligência",
+    "inteligencias": "inteligências",
+    "introducao": "introdução",
+    "introducoes": "introduções",
+    "aplicacao": "aplicação",
+    "aplicacoes": "aplicações",
+    "evidencias": "evidências",
+    "conclusoes": "conclusões",
+    "referencias": "referências",
+    "decisiones": "decisões",
+    "solucao": "solução",
+    "solucoes": "soluções",
+    "implementacao": "implantação",
+    "documentacao": "documentação",
+    "apresentacao": "apresentação",
+    "tecnico": "técnico",
+    "tecnica": "técnica",
+    "tecnicas": "técnicas",
+    "validacao": "validação",
+    "validacoes": "validações",
+    "formulario": "formulário",
+    "formularios": "formulários",
+    "historico": "histórico",
+    "historicoss": "históricos",
+    "materias": "matérias",
+    "editavel": "editável",
+    "editaveis": "editáveis",
+    "sugestoes": "sugestões",
+    "avaliacao": "avaliação",
+    "avaliacoes": "avaliações",
+    "bibliografica": "bibliográfica",
+    "grafica": "gráfica",
+    "grafico": "gráfico",
+    "graficos": "gráficos",
+    "agile": "ágil",
+    "agil": "ágil",
+    "regerar": "regenerar",
+    "acoes": "ações",
+    "acao": "ação",
+    "integracao": "integração",
+    "integracoes": "integrações",
+    "publicacao": "publicação",
+    "publicacoes": "publicações",
+    "decisao": "decisão",
+    "finalizacao": "finalização",
+    "organizacao": "organização",
+    "persistencia": "persistência",
+    "exclusao": "exclusão",
+    "requisicoes": "requisições",
+    "marcacao": "marcação",
+    "limitacao": "limitação",
+    "limitacoes": "limitações",
+    "metodologica": "metodológica",
+    "rotulo": "rótulo",
+    "normalizacao": "normalização",
+    "informacao": "informação",
+    "negocio": "negócio",
+    "evolucao": "evolução",
+    "repositorio": "repositório",
+    "transparencia": "transparência",
+    "manutencao": "manutenção",
+    "deterministico": "determinístico",
+    "nao": "não",
+    "ficticia": "fictícia",
+    "protecao": "proteção",
+    "brasilia": "Brasília",
+    "presidencia": "Presidência",
+    "republica": "República",
+    "geracao": "geração",
+    "metricas": "métricas",
+    "usuarios": "usuários",
+    "materia": "matéria",
+    "multiplos": "múltiplos",
+    "unico": "único",
+    "obrigatorio": "obrigatório",
+    "sessao": "sessão",
+    "tres": "três",
+    "autenticacao": "autenticação",
+    "recuperacao": "recuperação",
+    "migracoes": "migrações",
+    "assincrona": "assíncrona",
+    "recomendacao": "recomendação",
+    "revisao": "revisão",
+    "praticas": "práticas",
+    "pedagogicas": "pedagógicas",
+    "implantacao": "implantação",
+    "etica": "ética",
+    "usuario": "usuário",
+    "governanca": "governança",
+    "producao": "produção",
+    "atencao": "atenção",
+}
+
+_ACCENT_RE = re.compile(r"\b([A-Za-zÀ-ÿ]+)\b")
+
+
+def _accent_text(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        word = match.group(1)
+        fixed = _ACCENT_FIXES.get(word.lower())
+        if not fixed:
+            return word
+        if word.isupper():
+            return fixed.upper()
+        if word[0].isupper():
+            return fixed[0].upper() + fixed[1:]
+        return fixed
+
+    return _ACCENT_RE.sub(replace, text)
+
+
 def _plain(text: str) -> str:
-    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
-    text = re.sub(r"`([^`]*)`", r"\1", text)
-    return text
+    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text, flags=re.S)
+    text = re.sub(r"\*(.*?)\*", r"\1", text, flags=re.S)
+    text = re.sub(r"`([^`]*)`", r"\1", text, flags=re.S)
+    text = text.replace("$SP\\approx1$", "SP ≈ 1")
+    text = text.replace("$(ex.:Python+SQL+IA)$", "(ex.: Python + SQL + IA)")
+    text = re.sub(r"\\approx", "≈", text)
+    text = re.sub(r"\\times", "×", text)
+    text = re.sub(r"\$(.*?)\$", r"\1", text, flags=re.S)
+    text = re.sub(r"\\[A-Za-z]+", " ", text)
+    text = re.sub(r"[{}]", "", text)
+    text = re.sub(r"\b0\s+(fallback|prompt)\b", r"\1", text, flags=re.I)
+    text = re.sub(r"\bIgpd\b", "LGPD", text, flags=re.I)
+    text = re.sub(r"\*", "", text)
+    text = _accent_text(text)
+    return text.strip()
 
 
 def _clean_markdown(md_text: str, strip_numbers: bool = False) -> list[tuple[str, object]]:
-    """Converte markdown simples em blocos para o relatorio."""
+    """Converte markdown simples em blocos para o relatório."""
     blocks: list[tuple[str, object]] = []
     in_mermaid = False
     in_code = False
     code_lines: list[str] = []
     table_lines: list[str] = []
+    diagram_lines: list[str] = []
 
     def flush_table() -> None:
         nonlocal table_lines
@@ -255,13 +491,29 @@ def _clean_markdown(md_text: str, strip_numbers: bool = False) -> list[tuple[str
             blocks.append(("table", rows))
         table_lines = []
 
+    def flush_mermaid() -> None:
+        nonlocal in_mermaid, diagram_lines
+        if not diagram_lines:
+            in_mermaid = False
+            return
+        first = diagram_lines[0]
+        if first.startswith("sequenceDiagram"):
+            kind = "sequência de geração de planos"
+        elif first.startswith("erDiagram"):
+            kind = "modelo entidade-relacionamento"
+        else:
+            kind = "arquitetura"
+        blocks.append(("p", f"Diagrama de {kind} em Mermaid apresentado em formato descritivo no relatório."))
+        diagram_lines = []
+        in_mermaid = False
+
     for raw_line in md_text.splitlines():
         line = raw_line.strip()
 
         if in_mermaid:
+            diagram_lines.append(line)
             if line.startswith("```"):
-                in_mermaid = False
-                blocks.append(("p", "[Diagrama Mermaid disponivel na versao Markdown em docs/.]"))
+                flush_mermaid()
             continue
 
         if in_code:
@@ -277,6 +529,7 @@ def _clean_markdown(md_text: str, strip_numbers: bool = False) -> list[tuple[str
         if line.startswith("```mermaid"):
             flush_table()
             in_mermaid = True
+            diagram_lines = []
             continue
 
         if line.startswith("```"):
@@ -295,6 +548,12 @@ def _clean_markdown(md_text: str, strip_numbers: bool = False) -> list[tuple[str
         if not line or line == "---":
             continue
 
+        if line.startswith(">"):
+            quote = re.sub(r"^>\s?", "", line).strip()
+            if quote:
+                blocks.append(("p", _plain(quote)))
+            continue
+
         heading = re.match(r"^(#{1,6})\s+(.*)$", line)
         if heading:
             level = len(heading.group(1))
@@ -304,17 +563,36 @@ def _clean_markdown(md_text: str, strip_numbers: bool = False) -> list[tuple[str
             blocks.append(("h1" if level == 1 else "h2" if level == 2 else "h3", _plain(title)))
             continue
 
-        clean = re.sub(r"\*\*(.*?)\*\*", r"\1", line)
-        clean = re.sub(r"`([^`]*)`", r"\1", clean)
-        if clean.startswith("- ") or clean.startswith("* "):
-            blocks.append(("li", clean[2:].strip()))
-        elif re.match(r"^\d+[.)]\s+", clean):
-            blocks.append(("li", re.sub(r"^\d+[.)]\s+", "", clean)))
+        if line.startswith("- ") or line.startswith("* "):
+            blocks.append(("li", _plain(line[2:].strip())))
+        elif re.match(r"^\d+[.)]\s+", line):
+            blocks.append(("li", _plain(re.sub(r"^\d+[.)]\s+", "", line))))
         else:
-            blocks.append(("p", clean))
+            blocks.append(("p", _plain(line)))
 
     flush_table()
+    flush_mermaid()
     return blocks
+
+
+def _strip_references(md_text: str) -> str:
+    """Remove seções de referências duplicadas dos fontes Markdown."""
+    lines = md_text.splitlines()
+    output: list[str] = []
+    skipping = False
+    for line in lines:
+        if re.match(r"^#{1,6}\s+(?:\d+[.)]?\s+)?Refer", line, re.I) or re.match(
+            r"^#{1,6}\s+(?:\d+[.)]?\s+)?REFEREN", line, re.I
+        ):
+            skipping = True
+            continue
+        if skipping:
+            if re.match(r"^#{1,6}\s+", line):
+                skipping = False
+                output.append(line)
+            continue
+        output.append(line)
+    return "\n".join(output)
 
 
 def _load_docs() -> dict[str, str]:
@@ -322,86 +600,86 @@ def _load_docs() -> dict[str, str]:
     loaded: dict[str, str] = {}
     for fname in files:
         fpath = DOCS_DIR / fname
-        loaded[fname] = fpath.read_text(encoding="utf-8") if fpath.exists() else f"# {fname}\n\nDocumento nao encontrado."
+        loaded[fname] = fpath.read_text(encoding="utf-8") if fpath.exists() else f"# {fname}\n\nDocumento não encontrado."
     return loaded
 
 
 def _action_plan_blocks() -> list[tuple[str, object]]:
     return [
-        ("h2", "Plano de acao: acoes 1 a 6 e passos 1 a 15"),
-        ("p", "O desafio organiza o trabalho em acoes e passos. A lista abaixo registra a correspondencia entre o enunciado e a execucao entregue."),
-        ("li", "ACAO 1 - Planejamento da solucao: Passo 1 (definir o problema de negocio); Passo 2 (requisitos funcionais e nao funcionais); Passo 3 (proposta da solucao e planejamento das atividades)."),
-        ("li", "ACAO 2 - Desenvolvimento da aplicacao: Passo 4 (construir a aplicacao com tecnologias adequadas); Passo 5 (integrar recursos de IA); Passo 6 (implementar as funcionalidades principais)."),
-        ("li", "ACAO 3 - Implantacao da solucao: o enunciado lista Passos 6, 7 e 8. O Passo 6 esta repetido na Acao 2; para manter 15 passos distintos, trata-se como Passo 7 (preparar o ambiente), Passo 8 (publicar) e Passo 9 (validar funcionamento, desempenho e acessibilidade)."),
-        ("li", "ACAO 4 - Documentacao tecnica: Passo 10 (diagrama arquitetural); Passo 11 (documentar tecnologias); Passo 12 (registrar evidencias e resultados)."),
-        ("li", "ACAO 5 - Apresentacao do projeto: Passo 13 (apresentar o problema); Passo 14 (demonstrar a solucao); Passo 15 (explicar resultados e oportunidades de evolucao)."),
-        ("li", "ACAO 6 - Envio final: envio no AVA com link da aplicacao publicada, link do repositorio e o documento tecnico PDF no nome exigido (seunomecompleto_desafiosprint08.pdf), contendo planejamento, arquitetura, tecnologias, evidencias, testes e conclusoes."),
-        ("p", "Nota metodologica: o enunciado original repete o rotulo 'Passo 6' na Acao 3 e desloca os rotulos seguintes. Esta entrega preserva os rotulos do desafio e registra a normalizacao para 15 passos distintos, sem apagar a informacao original."),
+        ("h2", "Plano de ação: ações 1 a 6 e passos 1 a 15"),
+        ("p", "O desafio organiza o trabalho em ações e passos. A lista abaixo registra a correspondência entre o enunciado e a execução entregue."),
+        ("li", "AÇÃO 1 - Planejamento da solução: Passo 1 (definir o problema de negócio); Passo 2 (requisitos funcionais e não funcionais); Passo 3 (proposta da solução e planejamento das atividades)."),
+        ("li", "AÇÃO 2 - Desenvolvimento da aplicação: Passo 4 (construir a aplicação com tecnologias adequadas); Passo 5 (integrar recursos de IA); Passo 6 (implementar as funcionalidades principais)."),
+        ("li", "AÇÃO 3 - Implantação da solução: o enunciado lista Passos 6, 7 e 8. O Passo 6 está repetido na Ação 2; para manter 15 passos distintos, trata-se como Passo 7 (preparar o ambiente), Passo 8 (publicar) e Passo 9 (validar funcionamento, desempenho e acessibilidade)."),
+        ("li", "AÇÃO 4 - Documentação técnica: Passo 10 (diagrama arquitetural); Passo 11 (documentar tecnologias); Passo 12 (registrar evidências e resultados)."),
+        ("li", "AÇÃO 5 - Apresentação do projeto: Passo 13 (apresentar o problema); Passo 14 (demonstrar a solução); Passo 15 (explicar resultados e oportunidades de evolução)."),
+        ("li", "AÇÃO 6 - Envio final: envio no AVA com link da aplicação publicada, link do repositório e o documento técnico PDF no nome exigido (seunomecompleto_desafiosprint08.pdf), contendo planejamento, arquitetura, tecnologias, evidências, testes e conclusões."),
+        ("p", "Nota metodológica: o enunciado original repete o rótulo 'Passo 6' na Ação 3 e desloca os rótulos seguintes. Esta entrega preserva os rótulos do desafio e registra a normalização para 15 passos distintos, sem apagar a informação original."),
     ]
 
 
 def _evidence_blocks() -> list[tuple[str, object]]:
     ev = BASE_DIR / "docs" / "evidencias"
     return [
-        ("h2", "Evidencias visuais e execucao de testes"),
-        ("p", "As capturas a seguir foram geradas em execucao local no navegador, com o banco SQLite de teste e o fallback deterministico de IA (ausencia de chave de API)."),
+        ("h2", "Evidências visuais e execução de testes"),
+        ("p", "As capturas a seguir foram geradas em execução local no navegador, com o banco SQLite de teste e o fallback determinístico de IA (ausência de chave de API)."),
         ("figure", (str(ev / "03_login_cadastro.png"), "Figura 1 - Tela de login/cadastro com aceite LGPD.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "01_dashboard_aluno.png"), "Figura 2 - Painel do aluno, geracao de cronograma e historico.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "02_painel_admin.png"), "Figura 3 - Painel administrativo com metricas e usuarios.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "04_login_assuntos.png"), "Figura 4 - Tela de login com a opcao de manter conectado por 30 dias.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "07_materia_editavel.png"), "Figura 5 - Formulario unificado: campo de materia editavel com sugestoes, assuntos, objetivo e horas.", "Fonte: autor, 2026.")),
-        ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Plano gerado e historico com o assunto selecionado.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "01_dashboard_aluno.png"), "Figura 2 - Painel do aluno, geração de cronograma e histórico.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "02_painel_admin.png"), "Figura 3 - Painel administrativo com métricas e usuários.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "04_login_assuntos.png"), "Figura 4 - Formulário de assuntos do plano de estudos.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "07_materia_editavel.png"), "Figura 5 - Formulário unificado: campo de matéria editável com sugestões, assuntos, objetivo e horas.", "Fonte: autor, 2026.")),
+        ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Aba de assuntos do plano de estudos.", "Fonte: autor, 2026.")),
         ("h2", "Testes automatizados"),
-        ("p", "A suite pytest valida validacao de entradas, fluxo de cadastro/login, geracao e persistencia de planos, exclusao, limites de requisicoes, caminho de IA com provedor simulado e fallback deterministico. Resultado real: 41 passed em 13.30s (python3 -m pytest -q)."),
-        ("li", "Testes de validacao: materia/objetivo/horas, assuntos multiplos e limite de 10, senha minimamente forte, e-mail unico e aceite LGPD obrigatorio."),
-        ("li", "Testes de integracao HTTP: cadastro, login (inclusive sessao permanente com 'lembrar'), geracao de plano com assuntos, historico, exclusao e painel administrativo."),
-        ("li", "Testes de IA: provedor simulado, fallback deterministico e marcacao de fonte/tokens sem expor chaves."),
+        ("p", "A suite pytest valida validação de entradas, fluxo de cadastro/login, geração e persistência de planos, exclusão, limites de requisições, caminho de IA com provedor simulado e fallback determinístico. Resultado real: 41 passed (execução local; python3 -m pytest -q)."),
+        ("li", "Testes de validação: matéria/objetivo/horas, assuntos múltiplos e limite de 10, senha minimamente forte, e-mail único e aceite LGPD obrigatório."),
+        ("li", "Testes de integração HTTP: cadastro, login (inclusive sessão permanente com 'lembrar'), geração de plano com assuntos, histórico, exclusão e painel administrativo."),
+        ("li", "Testes de IA: provedor simulado, fallback determinístico e marcação de fonte/tokens sem expor chaves."),
         ("h2", "Teste manual no navegador"),
-        ("p", "Fluxo confirmado: cadastro com LGPD -> login com 'manter conectado' -> campo de materia editavel com sugestoes -> bloco de assuntos com tres itens no mesmo formulario -> geracao do cronograma -> historico com a lista de assuntos -> exclusao -> login administrativo -> painel. A demonstracao usou o fallback porque nao havia chave de API; o caminho OpenRouter/Gemini esta implementado e coberto por testes com provedor simulado."),
-        ("h2", "Resultados e limitacoes"),
-        ("p", "A aplicacao atende ao fluxo principal e aos criterios de aceite do desafio. Limitacoes: publicacao externa pendente (sem conta em Render/Railway), Docker nao executado neste ambiente e demonstracao em fallback por ausencia de chave. A arquitetura desacoplada permite evoluir para MySQL/PostgreSQL gerenciado, Redis e publicacao em nuvem."),
+        ("p", "Fluxo confirmado: cadastro com LGPD -> login com 'manter conectado' -> campo de matéria editável com sugestões -> bloco de assuntos com três itens no mesmo formulário -> geração do cronograma -> histórico com a lista de assuntos -> exclusão -> login administrativo -> painel. A demonstração usou o fallback porque não havia chave de API; o caminho OpenRouter/Gemini está implementado e coberto por testes com provedor simulado."),
+        ("h2", "Resultados e limitações"),
+        ("p", "A aplicação atende ao fluxo principal e aos critérios de aceite do desafio. Limitações: publicação externa pendente (sem conta em Render/Railway), Docker não executado neste ambiente e demonstração em fallback por ausência de chave. A arquitetura desacoplada permite evoluir para MySQL/PostgreSQL gerenciado, Redis e publicação em nuvem."),
     ]
 
 
 def _presentation_blocks() -> list[tuple[str, object]]:
     return [
-        ("h2", "Estrutura da apresentacao"),
+        ("h2", "Estrutura da apresentação"),
         ("li", "Problema identificado e contexto organizacional."),
-        ("li", "Proposta da solucao e arquitetura geral."),
-        ("li", "Demonstracao ao vivo: cadastro/login, campo de materia editavel com sugestoes, bloco de assuntos no mesmo formulario e geracao do cronograma."),
-        ("li", "Resultados, evidencias e testes."),
-        ("li", "Oportunidades de evolucao e limitacoes."),
+        ("li", "Proposta da solução e arquitetura geral."),
+        ("li", "Demonstração ao vivo: cadastro/login, campo de matéria editável com sugestões, bloco de assuntos no mesmo formulário e geração do cronograma."),
+        ("li", "Resultados, evidências e testes."),
+        ("li", "Oportunidades de evolução e limitações."),
         ("h2", "Resultados obtidos"),
-        ("p", "O cronograma e gerado a partir de materia, objetivo, horas e um ou mais assuntos, e persistido no historico do aluno. O painel administrativo apresenta metricas de usuarios e planos. A interface inclui campo editavel de materias/tecnologias com sugestoes, bloco de assuntos no mesmo formulario com ate 10 itens, opcao de manter conectado por 30 dias e exclusao de planos."),
-        ("h2", "Oportunidades de evolucao"),
-        ("li", "Autenticacao federada (OAuth/SSO) e recuperacao de senha por e-mail."),
-        ("li", "Banco de dados gerenciado, backups e migracoes versionadas."),
-        ("li", "Cache/fila para geracao assincrona de cronogramas e monitoramento de custo de tokens."),
-        ("li", "Bibliotecas vetoriais para recomendacao de materia e revisao humana configurada."),
+        ("p", "O cronograma e gerado a partir de matéria, objetivo, horas e um ou mais assuntos, e persistido no histórico do aluno. O painel administrativo apresenta métricas de usuários e planos. A interface inclui campo editável de matérias/tecnologias com sugestões, bloco de assuntos no mesmo formulário com ate 10 itens, opcao de manter conectado por 30 dias e exclusão de planos."),
+        ("h2", "Oportunidades de evolução"),
+        ("li", "Autenticação federada (OAuth/SSO) e recuperação de senha por e-mail."),
+        ("li", "Banco de dados gerenciado, backups e migrações versionadas."),
+        ("li", "Cache/fila para geração assíncrona de cronogramas e monitoramento de custo de tokens."),
+        ("li", "Bibliotecas vetoriais para recomendação de matéria e revisão humana configurada."),
     ]
 
 
 def _delivery_blocks() -> list[tuple[str, object]]:
     return [
         ("h2", "Checklist de entrega no AVA"),
-        ("li", "Link da aplicacao publicada: a publicacao externa esta pendente de decisao/conta (opcoes documentadas: tunnel temporario cloudflared, Render, Railway, PythonAnywhere ou Docker)."),
-        ("li", "Link do repositorio: repositorio local inicializado com git (commits 8fa9bcc e 6119cc9); publicacao em GitHub pendente."),
-        ("li", "Documento tecnico PDF: este arquivo, no nome exigido seunomecompleto_desafiosprint08.pdf, contendo planejamento, arquitetura, tecnologias, evidencias, testes e conclusoes."),
-        ("li", "Apresentacao: deck apresentacao.html e este relatorio."),
+        ("li", "Link da aplicação publicada: a publicação externa está pendente de decisão/conta (opções documentadas: tunnel temporário cloudflared, Render, Railway, PythonAnywhere ou Docker)."),
+        ("li", "Link do repositório: repositório local inicializado com git (commits 8fa9bcc e 6119cc9); publicação em GitHub pendente."),
+        ("li", "Documento técnico PDF: este arquivo, no nome exigido seunomecompleto_desafiosprint08.pdf, contendo planejamento, arquitetura, tecnologias, evidências, testes e conclusões."),
+        ("li", "Apresentação: deck apresentação.html e este relatório."),
         ("h2", "Como executar localmente"),
         ("li", "Python 3.10+; criar venv, instalar requirements, configurar .env (chaves opcionais) e executar python app.py."),
         ("li", "Abrir http://127.0.0.1:5000, criar conta com aceite LGPD e gerar o primeiro plano."),
         ("li", "Testes: python3 -m pytest -q (41 passed)."),
-        ("h2", "Transparencia final"),
-        ("p", "Nao ha URL publica ficticia declarada. A demo local e o fallback foram explicitamente marcados; a chave de IA e a publicacao exigem acoes do aluno/ambiente."),
+        ("h2", "Transparência final"),
+        ("p", "Não ha URL publica fictícia declarada. A demo local e o fallback foram explicitamente marcados; a chave de IA e a publicação exigem ações do aluno/ambiente."),
     ]
 
 
 def _conclusion_blocks() -> list[tuple[str, object]]:
     return [
-        ("p", "O Organizador de Estudos com IA atende ao desafio ao entregar uma aplicacao web local-first, funcional e testada, com planejamento, arquitetura, integracao de IA (OpenRouter/Gemini ou fallback), validacao estrita, LGPD, evidencias e documentacao tecnica."),
-        ("p", "As acoes 1 a 6 e os passos 1 a 15 foram contemplados no planejamento, na implementacao, na implantacao, na documentacao, na apresentacao e no envio. A interface inclui campo editavel de materia/tecnologia com sugestoes, bloco de assuntos multiplos no mesmo formulario e manutencao de sessao de 30 dias."),
-        ("p", "Segue-se a evolucao para autenticacao federada, banco gerenciado, fila/cache e monitoramento, mantendo a revisao humana e a transparencia sobre o uso de IA."),
+        ("p", "O Organizador de Estudos com IA atende ao desafio ao entregar uma aplicação web local-first, funcional e testada, com planejamento, arquitetura, integração de IA (OpenRouter/Gemini ou fallback), validação estrita, LGPD, evidências e documentação técnica."),
+        ("p", "As ações 1 a 6 e os passos 1 a 15 foram contemplados no planejamento, na implantação, na implantação, na documentação, na apresentação e no envio. A interface inclui campo editável de matéria/tecnologia com sugestões, bloco de assuntos múltiplos no mesmo formulário e manutenção de sessão de 30 dias."),
+        ("p", "Segue-se a evolução para autenticação federada, banco gerenciado, fila/cache e monitoramento, mantendo a revisão humana e a transparência sobre o uso de IA."),
     ]
 
 
@@ -412,15 +690,15 @@ def build_pdf(path: Path, docs: dict[str, str], toc_pages: dict[str, int] | None
     # Capa
     pdf.ln(40)
     pdf.set_font(report.font_name, "B", 12)
-    pdf.set_text_color(14, 116, 144)
+    pdf.set_text_color(0, 0, 0)
     pdf.cell(0, 8, INSTITUTION, align="C")
     pdf.ln(18)
     pdf.set_font(report.font_name, "B", 24)
-    pdf.set_text_color(15, 23, 42)
+    pdf.set_text_color(0, 0, 0)
     pdf.multi_cell(0, 12, TITLE, align="C")
     pdf.ln(4)
     pdf.set_font(report.font_name, "", 14)
-    pdf.set_text_color(51, 65, 85)
+    pdf.set_text_color(0, 0, 0)
     pdf.multi_cell(0, 8, SUBTITLE, align="C")
     pdf.ln(24)
     pdf.set_font(report.font_name, "", 13)
@@ -431,10 +709,10 @@ def build_pdf(path: Path, docs: dict[str, str], toc_pages: dict[str, int] | None
     # Sumario
     pdf.add_page()
     pdf.set_font(report.font_name, "B", 20)
-    pdf.set_text_color(15, 23, 42)
+    pdf.set_text_color(0, 0, 0)
     pdf.cell(0, 12, "SUMARIO", align="L")
     pdf.ln(16)
-    pdf.set_text_color(30, 41, 59)
+    pdf.set_text_color(0, 0, 0)
     for level, title, key in TOC_ENTRIES:
         page = "—"
         if toc_pages and key in toc_pages:
@@ -447,76 +725,77 @@ def build_pdf(path: Path, docs: dict[str, str], toc_pages: dict[str, int] | None
             record[key] = pdf.page_no()
         for kind, payload in blocks:
             if kind == "h1":
-                report.section(str(payload))
+                report.section(_plain(str(payload)))
             elif kind == "h2":
-                report.subsection(str(payload))
+                report.subsection(_plain(str(payload)))
             elif kind == "h3":
-                report.subsection(str(payload))
+                report.subsection(_plain(str(payload)))
             elif kind == "p":
-                report.paragraph(str(payload))
+                report.paragraph(_plain(str(payload)))
             elif kind == "li":
-                report.bullet(str(payload))
+                report.bullet(_plain(str(payload)))
             elif kind == "code":
                 report.code(str(payload))
             elif kind == "table":
                 rows = payload if isinstance(payload, list) else []
-                report.table([[str(c) for c in row] for row in rows])
+                report.table([[_plain(str(c)) for c in row] for row in rows])
             elif kind == "figure":
                 figure_path, caption, source = payload  # type: ignore[misc]
-                report.figure(Path(figure_path), caption, source)
+                report.figure(Path(figure_path), _plain(caption), _plain(source))
 
     add_chapter(
         "1",
-        "INTRODUCAO",
+        "INTRODUÇÃO",
         "intro",
         [
             ("h2", "1.1 Objetivos"),
-            ("p", "Este relatorio documenta o desenvolvimento do Organizador de Estudos com IA, aplicacao web para planejamento de estudos com apoio de inteligencia artificial. O trabalho atende ao Desafio 08 do Projeto Integrador da Ford Enter."),
-            ("li", "Projetar uma aplicacao de IA a partir de uma necessidade real de negocio."),
-            ("li", "Integrar modelos de IA a uma solucao funcional e segura."),
-            ("li", "Implementar, testar, documentar e apresentar a solucao."),
-            ("li", "Aplicar boas praticas de qualidade, governanca, etica e LGPD."),
+            ("p", "Este relatório documenta o desenvolvimento do Organizador de Estudos com IA, aplicação web para planejamento de estudos com apoio de inteligência artificial. O trabalho atende ao Desafio 08 do Projeto Integrador da Ford Enter."),
+            ("li", "Projetar uma aplicação de IA a partir de uma necessidade real de negócio."),
+            ("li", "Integrar modelos de IA a uma solução funcional e segura."),
+            ("li", "Implementar, testar, documentar e apresentar a solução."),
+            ("li", "Aplicar boas práticas de qualidade, governança, ética e LGPD."),
             ("h2", "1.2 Problema e justificativa"),
-            ("p", "Estudantes frequentemente enfrentam dificuldade para transformar prazos, materia e disponibilidade semanal em um plano realista. A aplicacao consolida materia, objetivo, horas e assuntos em um cronograma estruturado, com tecnicas de estudo e marcacao transparente da fonte da resposta."),
-            ("p", "A IA e utilizada como apoio, nao como substituta de decisiones pedagogicas; o usuario pode revisar, excluir e regerar os planos."),
+            ("p", "Estudantes frequentemente enfrentam dificuldade para transformar prazos, matéria e disponibilidade semanal em um plano realista. A aplicação consolida matéria, objetivo, horas e assuntos em um cronograma estruturado, com técnicas de estudo e marcação transparente da fonte da resposta."),
+            ("p", "A IA e utilizada como apoio, não como substituta de decisões pedagógicas; o usuário pode revisar, excluir e regenerar os planos."),
             ("h2", "1.3 Metodologia"),
-            ("p", "Metodologia agile leve (ciclos, backlog e roadmap), com desenvolvimento incremental e testes automatizados. O ciclo segue as acoes 1 a 6 do desafio: planejamento, desenvolvimento, implantacao, documentacao, apresentacao e envio final."),
-            ("li", "Acao 1: planejamento, requisitos, proposta e plano de acao."),
-            ("li", "Acoes 2 e 3: desenvolvimento, integracao de IA, ambiente, publicacao e validacao."),
-            ("li", "Acoes 4 a 6: documentacao, evidencias, apresentacao e entrega no AVA."),
-            ("p", "A abordagem bibliografica segue a producao em IA (RUSSELL; NORVIG, 2013) e as praticas de arquitetura de software (FOWLER, 2002), com atencao a protecao de dados (BRASIL, 2018)."),
+            ("p", "Metodologia ágil leve (ciclos, backlog e roadmap), com desenvolvimento incremental e testes automatizados. O ciclo segue as ações 1 a 6 do desafio: planejamento, desenvolvimento, implantação, documentação, apresentação e envio final."),
+            ("li", "Ação 1: planejamento, requisitos, proposta e plano de ação."),
+            ("li", "Ações 2 e 3: desenvolvimento, integração de IA, ambiente, publicação e validação."),
+            ("li", "Ações 4 a 6: documentação, evidências, apresentação e entrega no AVA."),
+            ("p", "A abordagem bibliográfica segue a produção em IA (RUSSELL; NORVIG, 2013) e as práticas de arquitetura de software (FOWLER, 2002), com atenção a proteção de dados (BRASIL, 2018)."),
         ],
     )
 
-    planejamento = _clean_markdown(docs["PLANEJAMENTO.md"], strip_numbers=True)
-    add_chapter("2", "PLANEJAMENTO DA SOLUCAO", "planejamento", planejamento + _action_plan_blocks())
+    planejamento = _clean_markdown(_strip_references(docs["PLANEJAMENTO.md"]), strip_numbers=True)
+    add_chapter("2", "PLANEJAMENTO DA SOLUÇÃO", "planejamento", planejamento + _action_plan_blocks())
 
-    arquitetura = _clean_markdown(docs["ARCHITECTURE.md"], strip_numbers=True)
+    arquitetura = _clean_markdown(_strip_references(docs["ARCHITECTURE.md"]), strip_numbers=True)
     api = _clean_markdown(docs["API.md"], strip_numbers=True)
-    add_chapter("3", "ARQUITETURA, IMPLANTACAO E API", "arquitetura", arquitetura + api)
+    add_chapter("3", "ARQUITETURA, IMPLANTAÇÃO E API", "arquitetura", arquitetura + api)
 
-    etica = _clean_markdown(docs["ETIQUETA_IA.md"], strip_numbers=True)
-    add_chapter("4", "DOCUMENTACAO, TESTES E EVIDENCIAS", "evidencias", etica + _evidence_blocks())
+    etica = _clean_markdown(_strip_references(docs["ETIQUETA_IA.md"]), strip_numbers=True)
+    add_chapter("4", "DOCUMENTAÇÃO, TESTES E EVIDÊNCIAS", "evidencias", etica + _evidence_blocks())
 
-    add_chapter("5", "APRESENTACAO E RESULTADOS", "apresentacao", _presentation_blocks())
+    add_chapter("5", "APRESENTAÇÃO E RESULTADOS", "apresentacao", _presentation_blocks())
     add_chapter("6", "ENVIO FINAL E ENTREGA", "entrega", _delivery_blocks())
-    add_chapter("7", "CONCLUSOES", "conclusoes", _conclusion_blocks())
+    add_chapter("7", "CONCLUSÕES", "conclusoes", _conclusion_blocks())
 
-    report.chapter("REFERENCIAS")
+    report.chapter("REFERÊNCIAS")
     if toc_pages is None and record is not None:
         record["referencias"] = pdf.page_no()
     references = [
         "AMAZON WEB SERVICES (AWS). Responsible AI Guide. Seattle: AWS, 2026.",
-        "BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Protecao de Dados Pessoais (LGPD). Brasilia, DF: Presidencia da Republica, 2018.",
-        "FORD ENTER. Desafio 08: Projeto Integrador - Desenvolvimento de Aplicacao com IA. [S.l.]: [S.n.], 2026.",
+        "BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018.",
+        "FORD ENTER. Desafio 08: Projeto Integrador - Desenvolvimento de Aplicação com IA. [S.l.]: [S.n.], 2026.",
         "FOWLER, Martin. Patterns of Enterprise Application Architecture. Boston: Addison-Wesley Professional, 2002.",
         "GRINBERG, Miguel. Flask Web Development. 2. ed. Sebastopol, CA: O'Reilly Media, 2018.",
         "KLEPPMANN, Martin. Designing Data-Intensive Applications. Sebastopol, CA: O'Reilly Media, 2017.",
+        "MICROSOFT. Responsible AI Essentials. Redmond: Microsoft, 2026.",
         "RUSSELL, Stuart; NORVIG, Peter. Intelligence: A Modern Approach. 3. ed. Rio de Janeiro: LTC, 2013.",
-        "SCHWABER, Ken; SUTHERLAND, Jeff. Scrum: o artefato do time agil. Rio de Janeiro: DVS Editora, 2020.",
+        "SCHWABER, Ken; SUTHERLAND, Jeff. Scrum: o artefato do time ágil. Rio de Janeiro: DVS Editora, 2020.",
     ]
     for item in references:
-        report.reference(item)
+        report.reference(_plain(item))
 
     pdf.output(str(path))
 
