@@ -630,7 +630,7 @@ def _evidence_blocks() -> list[tuple[str, object]]:
         ("figure", (str(ev / "07_materia_editavel.png"), "Figura 5 - Formulário unificado: campo de matéria editável com sugestões, assuntos, objetivo e horas.", "Fonte: autor, 2026.")),
         ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Aba de assuntos do plano de estudos.", "Fonte: autor, 2026.")),
         ("h2", "Testes automatizados"),
-        ("p", "A suite pytest valida validação de entradas, fluxo de cadastro/login, geração e persistência de planos, exclusão, limites de requisições, caminho de IA com provedor simulado e fallback determinístico. Resultado real: 43 passed (execução local; python3 -m pytest -q)."),
+        ("p", "A suite pytest valida validação de entradas, fluxo de cadastro/login, geração e persistência de planos, exclusão, limites de requisições, caminho de IA com provedor simulado e fallback determinístico. Resultado real: 44 passed (execução local; python3 -m pytest -q)."),
         ("li", "Testes de validação: matéria/objetivo/horas, assuntos múltiplos e limite de 10, senha minimamente forte, e-mail único e aceite LGPD obrigatório."),
         ("li", "Testes de integração HTTP: cadastro, login (inclusive sessão permanente com 'lembrar'), geração de plano com assuntos, histórico, exclusão e painel administrativo."),
         ("li", "Testes de IA: provedor simulado, fallback determinístico e marcação de fonte/tokens sem expor chaves."),
@@ -669,7 +669,7 @@ def _delivery_blocks() -> list[tuple[str, object]]:
         ("h2", "Como executar localmente"),
         ("li", "Python 3.10+; criar venv, instalar requirements, configurar .env (chaves opcionais) e executar python app.py."),
         ("li", "Abrir http://127.0.0.1:5000, criar conta com aceite LGPD e gerar o primeiro plano."),
-        ("li", "Testes: python3 -m pytest -q (43 passed)."),
+        ("li", "Testes: python3 -m pytest -q (44 passed)."),
         ("h2", "Transparência final"),
         ("p", "As URLs acima são reais e públicas. A demo local e o fallback são explicitamente marcados; a chave de IA é opcional e a publicação no Render já foi feita."),
     ]

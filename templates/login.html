@@ -18,7 +18,11 @@
         <p class="auth-subtitle">Planeje seus estudos com cronogramas gerados por IA.</p>
     </div>
 
-    <div id="authFeedback" class="alert-region" aria-live="polite"></div>
+    <div id="authFeedback" class="alert-region" aria-live="polite">
+        {% if erro %}
+            <div class="alert-banner alert-banner--error" role="alert">{{ erro }}</div>
+        {% endif %}
+    </div>
 
     <div class="tabs" role="tablist" aria-label="Opções de acesso">
         <button type="button"
@@ -41,7 +45,7 @@
     </div>
 
     <div id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
-        <form id="formLogin" novalidate>
+        <form id="formLogin" action="/login" method="post" novalidate>
             <div class="form-group">
                 <label for="loginEmail">E-mail ou usuário</label>
                 <input type="text"
@@ -50,6 +54,7 @@
                        class="form-control"
                        autocomplete="username"
                        placeholder="seu@email.com"
+                       value="{{ email or '' }}"
                        aria-describedby="loginEmailError"
                        aria-invalid="false"
                        required>
@@ -64,6 +69,7 @@
                        class="form-control"
                        autocomplete="current-password"
                        placeholder="Digite sua senha"
+                       value="{{ senha or '' }}"
                        aria-describedby="loginSenhaError"
                        aria-invalid="false"
                        required>

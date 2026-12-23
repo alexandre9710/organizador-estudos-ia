@@ -105,9 +105,70 @@ def create_app(
             return redirect(url_for("pagina_admin"))
         return render_template("index.html", nome=session.get("nome"))
 
-    @app.route("/login")
+    @app.route("/login", methods=["GET", "POST"])
     def pagina_login() -> Any:
-        return render_template("login.html")
+        if request.method == "GET":
+            return render_template("login.html", erro="", email="", senha="")
+
+        email = (request.form.get("email") or "").strip()
+        senha = request.form.get("senha") or ""
+        lembrar = request.form.get("lembrar") in ("on", "1", "true", "True")
+
+        if not email or not senha:
+            return render_template(
+                "login.html",
+                erro="Informe seu e-mail/usuário e senha.",
+                email=email,
+                senha="",
+            ), 400
+
+        conn = get_db()
+        try:
+            backend = app.config.get("DB_BACKEND", "sqlite").lower()
+            cursor = conn.cursor(dictionary=True)
+            try:
+                if backend == "sqlite":
+                    cursor.execute(
+                        "SELECT id, nome, email, senha, tipo FROM usuarios "
+                        "WHERE email = %s OR LOWER(nome) = %s "
+                        "OR (instr(email, '@') > 0 AND substr(email, 1, instr(email, '@') - 1) = %s)",
+                        (email, email, email),
+                    )
+                else:
+                    cursor.execute(
+                        "SELECT id, nome, email, senha, tipo FROM usuarios "
+                        "WHERE email = %s OR LOWER(nome) = %s "
+                        "OR (LOCATE('@', email) > 0 AND SUBSTRING_INDEX(email, '@', 1) = %s)",
+                        (email, email, email),
+                    )
+                usuario = cursor.fetchone()
+            finally:
+                cursor.close()
+        except Exception:
+            logger.exception("Erro interno no login por formulário.")
+            return render_template(
+                "login.html",
+                erro="Erro interno ao autenticar. Tente novamente.",
+                email=email,
+                senha="",
+            ), 500
+        finally:
+            conn.close()
+
+        if usuario and check_password_hash(usuario["senha"], senha):
+            session.clear()
+            session["usuario_id"] = usuario["id"]
+            session["nome"] = usuario["nome"]
+            session["tipo"] = usuario["tipo"]
+            session.permanent = lembrar
+            return redirect("/admin" if usuario["tipo"] == "admin" else "/")
+
+        return render_template(
+            "login.html",
+            erro="Usuário/e-mail ou senha incorretos.",
+            email=email,
+            senha="",
+        ), 401
 
     @app.route("/admin")
     def pagina_admin() -> Any:
@@ -300,6 +361,14 @@ def create_app(
         except Exception:
             logger.exception("Erro interno ao excluir usuário.")
             return jsonify({"erro": "Erro interno ao excluir usuário."}), 500
+
+    @app.after_request
+    def _no_store_login(resp):
+        if request.path == "/login":
+            resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+            resp.headers["Pragma"] = "no-cache"
+            resp.headers["Expires"] = "0"
+        return resp
 
     return app
 

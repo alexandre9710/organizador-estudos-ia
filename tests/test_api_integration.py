@@ -142,6 +142,29 @@ def test_login_admin_por_usuario_e_por_email(app_with_fake_ai):
     assert login_email.get_json()["tipo"] == "admin"
 
 
+def test_login_por_formulario_fallback(app_with_fake_ai):
+    create_admin_user(app_with_fake_ai, email="admin@teste.com", password="Admin1234")
+    c = app_with_fake_ai.test_client()
+
+    sucesso = c.post(
+        "/login",
+        data={"email": "admin", "senha": "Admin1234", "lembrar": "on"},
+        follow_redirects=False,
+    )
+    assert sucesso.status_code == 302
+    assert sucesso.headers["Location"].endswith("/admin")
+    assert c.get("/admin").status_code == 200
+
+    errado = c.post(
+        "/login",
+        data={"email": "admin", "senha": "Errada123"},
+        follow_redirects=False,
+    )
+    assert errado.status_code == 401
+    assert "Usuário/e-mail ou senha incorretos." in errado.get_data(as_text=True)
+    assert 'value="admin"' in errado.get_data(as_text=True)
+
+
 def test_modo_demo_sem_chave_gera_plano_fallback(app_demo_mode):
     c = app_demo_mode.test_client()
     _register_and_login(c, "Alexandre Demo", "demo@teste.com")
