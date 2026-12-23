@@ -161,7 +161,7 @@ def create_app(
             return jsonify({"erro": "JSON inválido."}), 400
 
         try:
-            email, senha = validate_login(dados)
+            identificador, senha = validate_login(dados)
         except ValidationError as exc:
             return jsonify({"erro": str(exc)}), 400
 
@@ -169,12 +169,23 @@ def create_app(
 
         try:
             conn = get_db()
+            backend = app.config.get("DB_BACKEND", "sqlite").lower()
             cursor = conn.cursor(dictionary=True)
             try:
-                cursor.execute(
-                    "SELECT id, nome, email, senha, tipo FROM usuarios WHERE email = %s",
-                    (email,),
-                )
+                if backend == "sqlite":
+                    cursor.execute(
+                        "SELECT id, nome, email, senha, tipo FROM usuarios "
+                        "WHERE email = %s OR LOWER(nome) = %s "
+                        "OR (instr(email, '@') > 0 AND substr(email, 1, instr(email, '@') - 1) = %s)",
+                        (identificador, identificador, identificador),
+                    )
+                else:
+                    cursor.execute(
+                        "SELECT id, nome, email, senha, tipo FROM usuarios "
+                        "WHERE email = %s OR LOWER(nome) = %s "
+                        "OR (LOCATE('@', email) > 0 AND SUBSTRING_INDEX(email, '@', 1) = %s)",
+                        (identificador, identificador, identificador),
+                    )
                 usuario = cursor.fetchone()
             finally:
                 cursor.close()

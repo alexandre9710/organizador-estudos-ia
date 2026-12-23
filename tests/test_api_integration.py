@@ -129,6 +129,19 @@ def test_admin_dados_e_exclusao_usuario_nunca_self(app_with_fake_ai):
     assert dados_pos["estatisticas"]["total_planos"] == 0
 
 
+def test_login_admin_por_usuario_e_por_email(app_with_fake_ai):
+    create_admin_user(app_with_fake_ai, email="admin@teste.com", password="Admin1234")
+    c = app_with_fake_ai.test_client()
+
+    login_usuario = c.post("/api/login", json={"email": "admin", "senha": "Admin1234"})
+    assert login_usuario.status_code == 200
+    assert login_usuario.get_json()["tipo"] == "admin"
+
+    login_email = c.post("/api/login", json={"email": "admin@teste.com", "senha": "Admin1234"})
+    assert login_email.status_code == 200
+    assert login_email.get_json()["tipo"] == "admin"
+
+
 def test_modo_demo_sem_chave_gera_plano_fallback(app_demo_mode):
     c = app_demo_mode.test_client()
     _register_and_login(c, "Alexandre Demo", "demo@teste.com")
