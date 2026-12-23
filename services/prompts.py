@@ -36,6 +36,7 @@ IDIOMA E ORTOGRAFIA — NORMAS PADRÃO DO PORTUGUÊS DO BRASIL (OBRIGATÓRIO):
 - Escreva nomes de matérias/disciplinas com inicial maiúscula (ex.: Matemática, Física, Química, Biologia, História, Geografia, Literatura, Filosofia, Sociologia, Economia, Administração, Direito, Medicina, Engenharia, Ciências da Computação).
 - Preserve nomes de tecnologia ou materiais em inglês apenas quando forem termos oficiais (ex.: Python, JavaScript, JSON).
 - Não remova, omita ou substitua acentos/cedilhas; o texto final deve conter as acentuações e cedilhas do português.
+- ANTES DE RESPONDER, revise o texto inteiro: nenhuma palavra portuguesa deve aparecer sem acento quando a grafia exigir. Exemplos obrigatórios: recuperação, espaçamento, prática, questões, matérias, sessão, avaliação, técnica, estratégia, tópicos, exercícios, memória, dúvida, conteúdo, implementação, integração, documentação, apresentação, publicação, validação, limitações, conclusões, referências.
 
 FORMATO DE SAIDA (JSON estrito):
 Retorne exclusivamente um objeto JSON válido com os campos:

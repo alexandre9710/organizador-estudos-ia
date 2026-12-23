@@ -119,7 +119,7 @@ Escala de estimativa em **Story Points (SP)** baseada na sequência de Fibonacci
 | **2. Correta aplicação de recursos de IA** | Integração OpenRouter/Gemini com prompt pedagógico, validação Pydantic e fallback determinístico local. | `docs/ARCHITECTURE.md` + `services/ai_service.py` |
 | **3. Qualidade técnica da implementação** | Separação em camadas, hashes de senha, queries parametrizadas, rate limit e tratamento de erros HTTP. | Repositório + `docs/API.md` |
 | **4. Organização e completude da documentação** | Documentação modular (`README.md`, `docs/*`), diagramas Mermaid, ABNT e PDF técnico consolidado. | `README.md`, `docs/`, `gerar_pdf.py` |
-| **5. Implantação e funcionamento da aplicação** | Execução local validada (SQLite); opções documentadas (Render/Railway/PythonAnywhere/Cloudflare Tunnel) e Docker opcional. | `README.md`, `Dockerfile` (não executado neste ambiente) |
+| **5. Implantação e funcionamento da aplicação** | Execução local e publicação no Render validadas (SQLite; disco efêmero); opções documentadas (Render/Railway/PythonAnywhere/Cloudflare Tunnel) e Docker opcional. | Render: https://organizador-estudos-ia.onrender.com · GitHub: https://github.com/alexandre9710/organizador-estudos-ia |
 | **6. Aplicação de princípios éticos e boas práticas de IA** | Consentimento LGPD no cadastro, minimização de PII no prompt, transparência de fonte e guia de revisão humana. | `docs/ETIQUETA_IA.md` |
 | **7. Clareza e qualidade da apresentação final** | Deck HTML autocontido, responsivo e com navegação por setas cobrindo problema, arquitetura, ética e conclusões. | `apresentacao.html` |
 

@@ -4,7 +4,7 @@ Projeto Integrador do programa **Ford Enter — Trilha Inteligência Artificial 
 
 Aplicação web em **Flask** para geração personalizada de cronogramas de estudo com **Inteligência Artificial** (OpenRouter como provedor preferencial, suporte opcional ao Google Gemini direto e **fallback determinístico local**), validação estruturada com **Pydantic** e persistência em **SQLite** (padrão local) ou **MySQL 8.0** (opcional via Docker).
 
-> **Nota de entrega:** Este projeto segue abordagem **local-first** (Windows sem privilégios administrativos, `venv` + `pip` + `SQLite`). Execução local validada; publicação externa pendente / decisão do aluno (sem promessa de URL pública permanente). Capturas de tela em `docs/evidencias/`; link do repositório será publicado quando o aluno criar o remoto no GitHub. Os arquivos Docker são opcionais e **não foram executados/validados** neste ambiente.
+> **Nota de entrega:** Este projeto segue abordagem **local-first** (Windows sem privilégios administrativos, `venv` + `pip` + `SQLite`). Execução local validada; publicação no Render: https://organizador-estudos-ia.onrender.com; repositório: https://github.com/alexandre9710/organizador-estudos-ia. Capturas de tela em `docs/evidencias/`; o PDF técnico está em `alexandre_silva_santos_desafiosprint08.pdf`. Os arquivos Docker são opcionais e **não foram executados/validados** neste ambiente.
 
 ---
 
@@ -159,8 +159,8 @@ cloudflared tunnel --url http://127.0.0.1:5000
 ### Opção C — Containers Docker (Opcional)
 Os arquivos `Dockerfile`, `docker-compose.yml` e `.dockerignore` estão incluídos para ambientes com Docker disponível, porém **não foram executados nem validados neste ambiente Windows sem admin**.
 
-- **Status de implantação:** execução local validada; publicação externa pendente / decisão do aluno.
-- **Link do repositório:** repositório local inicializado com Git; publicação em GitHub pendente (sem remoto configurado).
+- **Status de implantação:** publicado no Render em https://organizador-estudos-ia.onrender.com (plano free; SQLite em disco efêmero).
+- **Link do repositório:** https://github.com/alexandre9710/organizador-estudos-ia (repositório público).
 
 ---
 

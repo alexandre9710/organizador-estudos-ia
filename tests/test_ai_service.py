@@ -13,6 +13,20 @@ def test_modo_demo_sem_chave_retorna_fallback():
     assert result.tokens_usados == 0
     assert "[fonte: fallback]" in result.texto_formatado
     assert len(result.plano.blocos) >= 3
+    assert "Recuperação Ativa" in result.plano.blocos[0].tecnica_estudo
+    assert "recuperação ativa" in result.plano.resumo.lower()
+
+
+def test_openrouter_restaura_acentos_no_plano():
+    fake = FakeOpenRouterClient(fail_times=0)
+    service = AIService(openrouter_client=fake)
+    result = service.gerar_plano("Alexandre", "Python", "Criar APIs", 8)
+
+    assert result.usou_fallback is False
+    assert "recuperação" in result.plano.resumo.lower()
+    assert "espaçamento" in result.plano.resumo.lower()
+    assert "prática" in result.plano.resumo.lower()
+    assert "Recuperação Ativa" in result.plano.blocos[0].tecnica_estudo
 
 
 def test_gemini_usa_response_json_schema_dict(monkeypatch):

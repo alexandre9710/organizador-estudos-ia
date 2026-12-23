@@ -7,6 +7,7 @@ import requests
 from pydantic import BaseModel, Field, ValidationError
 
 from services.prompts import build_study_plan_prompt
+from services.text_accents import restaurar_acentos
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,18 @@ class AIResult:
     fonte: str
 
 
+def _com_acentos(plano: PlanoEstudo) -> PlanoEstudo:
+    """Aplica a restauração determinística nos campos textuais do plano."""
+    plano.titulo = restaurar_acentos(plano.titulo)
+    plano.resumo = restaurar_acentos(plano.resumo)
+    for bloco in plano.blocos:
+        bloco.dia = restaurar_acentos(bloco.dia)
+        bloco.tema = restaurar_acentos(bloco.tema)
+        bloco.tecnica_estudo = restaurar_acentos(bloco.tecnica_estudo)
+        bloco.atividades = [restaurar_acentos(atividade) for atividade in bloco.atividades]
+    return plano
+
+
 def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback", assuntos: list[str] | None = None) -> str:
     """Converte o plano estruturado em texto limpo (sem markdown **) para exibicao."""
     linhas = [
@@ -50,7 +63,7 @@ def format_plan_text(plano: PlanoEstudo, fonte: str = "fallback", assuntos: list
         linhas.append("")
     for idx, bloco in enumerate(plano.blocos, start=1):
         linhas.append(f"{idx}. {bloco.dia} - {bloco.tema} ({bloco.minutos} min)")
-        linhas.append(f"   Tecnica: {bloco.tecnica_estudo}")
+        linhas.append(f"   Técnica: {bloco.tecnica_estudo}")
         for atividade in bloco.atividades:
             linhas.append(f"   - {atividade}")
         linhas.append("")
@@ -67,11 +80,11 @@ def generate_fallback_plan(
     temas = [item for item in (assuntos or []) if item] or [materia]
     total_minutos = horas * 60
     dias_semana = [
-        ("Dia 1 - Fundamentos", "Recuperacao Ativa"),
-        ("Dia 2 - Pratica Guiada", "Pratica Deliberada"),
-        ("Dia 3 - Revisao Espacada", "Espacamento"),
-        ("Dia 4 - Aprofundamento", "Pratica Deliberada"),
-        ("Dia 5 - Simulacao e Teste", "Recuperacao Ativa"),
+        ("Dia 1 - Fundamentos", "Recuperação Ativa"),
+        ("Dia 2 - Prática Guiada", "Prática Deliberada"),
+        ("Dia 3 - Revisão Espaçada", "Espaçamento"),
+        ("Dia 4 - Aprofundamento", "Prática Deliberada"),
+        ("Dia 5 - Simulação e Teste", "Recuperação Ativa"),
     ]
     num_blocos = min(len(dias_semana), max(3, horas))
     minutos_base = total_minutos // num_blocos
@@ -85,22 +98,22 @@ def generate_fallback_plan(
         if i == 0:
             atividades = [
                 f"Mapear os conceitos essenciais de {materia}, com foco em {tema}, sem consultar respostas.",
-                f"Criar resumo em topicos proprios conectado ao objetivo: {objetivo}.",
+                f"Criar resumo em tópicos próprios conectado ao objetivo: {objetivo}.",
             ]
         elif tecnica == "Espacamento":
             atividades = [
-                f"Revisar anotacoes dos dias anteriores sobre {tema} com flashcards.",
-                "Resolver 5 questoes de fixacao identificando pontos de duvida.",
+                f"Revisar anotações dos dias anteriores sobre {tema} com flashcards.",
+                "Resolver 5 questões de fixação identificando pontos de dúvida.",
             ]
         elif tecnica == "Pratica Deliberada":
             atividades = [
-                f"Executar exercicios praticos focados em {tema} com dificuldade gradual.",
+                f"Executar exercícios práticos focados em {tema} com dificuldade gradual.",
                 "Corrigir erros anotando a causa de cada falha.",
             ]
         else:
             atividades = [
-                f"Simular avaliacao ou desafio pratico sobre {tema} em tempo cronometrado.",
-                "Explicar em voz alta os conceitos principais para consolidar a memoria.",
+                f"Simular avaliação ou desafio prático sobre {tema} em tempo cronometrado.",
+                "Explicar em voz alta os conceitos principais para consolidar a memória.",
             ]
         blocos.append(
             BlocoEstudo(
@@ -116,7 +129,7 @@ def generate_fallback_plan(
         titulo=f"Plano de Estudos: {materia}",
         resumo=(f"Cronograma estruturado de {horas}h semanais focado em '{objetivo}', "
                 f"com assuntos: {', '.join(temas)}. "
-                "Combina recuperacao ativa, espacamento e pratica deliberada."),
+                "Combina recuperação ativa, espaçamento e prática deliberada."),
         blocos=blocos,
     )
 
@@ -244,7 +257,7 @@ class AIService:
 
         if not use_openrouter and not use_gemini:
             logger.info("Nenhuma chave de IA configurada; operando em modo demo (fonte: fallback).")
-            fallback = generate_fallback_plan(materia, objetivo, horas, assuntos)
+            fallback = _com_acentos(generate_fallback_plan(materia, objetivo, horas, assuntos))
             return AIResult(
                 plano=fallback,
                 texto_formatado=format_plan_text(fallback, fonte="fallback", assuntos=assuntos),
@@ -261,6 +274,7 @@ class AIService:
                     plano, tokens = self._call_openrouter(prompt)
                 else:
                     plano, tokens = self._call_gemini(prompt)
+                plano = _com_acentos(plano)
                 return AIResult(
                     plano=plano,
                     texto_formatado=format_plan_text(plano, fonte=provider_name, assuntos=assuntos),
@@ -284,7 +298,7 @@ class AIService:
             provider_name,
             type(last_error).__name__,
         )
-        fallback = generate_fallback_plan(materia, objetivo, horas, assuntos)
+        fallback = _com_acentos(generate_fallback_plan(materia, objetivo, horas, assuntos))
         return AIResult(
             plano=fallback,
             texto_formatado=format_plan_text(fallback, fonte="fallback", assuntos=assuntos),

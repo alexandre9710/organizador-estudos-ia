@@ -630,14 +630,14 @@ def _evidence_blocks() -> list[tuple[str, object]]:
         ("figure", (str(ev / "07_materia_editavel.png"), "Figura 5 - Formulário unificado: campo de matéria editável com sugestões, assuntos, objetivo e horas.", "Fonte: autor, 2026.")),
         ("figure", (str(ev / "05_plano_assuntos.png"), "Figura 6 - Aba de assuntos do plano de estudos.", "Fonte: autor, 2026.")),
         ("h2", "Testes automatizados"),
-        ("p", "A suite pytest valida validação de entradas, fluxo de cadastro/login, geração e persistência de planos, exclusão, limites de requisições, caminho de IA com provedor simulado e fallback determinístico. Resultado real: 41 passed (execução local; python3 -m pytest -q)."),
+        ("p", "A suite pytest valida validação de entradas, fluxo de cadastro/login, geração e persistência de planos, exclusão, limites de requisições, caminho de IA com provedor simulado e fallback determinístico. Resultado real: 42 passed (execução local; python3 -m pytest -q)."),
         ("li", "Testes de validação: matéria/objetivo/horas, assuntos múltiplos e limite de 10, senha minimamente forte, e-mail único e aceite LGPD obrigatório."),
         ("li", "Testes de integração HTTP: cadastro, login (inclusive sessão permanente com 'lembrar'), geração de plano com assuntos, histórico, exclusão e painel administrativo."),
         ("li", "Testes de IA: provedor simulado, fallback determinístico e marcação de fonte/tokens sem expor chaves."),
         ("h2", "Teste manual no navegador"),
         ("p", "Fluxo confirmado: cadastro com LGPD -> login com 'manter conectado' -> campo de matéria editável com sugestões -> bloco de assuntos com três itens no mesmo formulário -> geração do cronograma -> histórico com a lista de assuntos -> exclusão -> login administrativo -> painel. A demonstração usou o fallback porque não havia chave de API; o caminho OpenRouter/Gemini está implementado e coberto por testes com provedor simulado."),
         ("h2", "Resultados e limitações"),
-        ("p", "A aplicação atende ao fluxo principal e aos critérios de aceite do desafio. Limitações: publicação externa pendente (sem conta em Render/Railway), Docker não executado neste ambiente e demonstração em fallback por ausência de chave. A arquitetura desacoplada permite evoluir para MySQL/PostgreSQL gerenciado, Redis e publicação em nuvem."),
+        ("p", "A aplicação atende ao fluxo principal e aos critérios de aceite do desafio. A publicação está disponível no Render; a limitação principal é o SQLite em disco efêmero, que pode ser recriado em redeploy. Docker não foi executado neste ambiente e a demonstração usou fallback por ausência de chave de API. A arquitetura desacoplada permite evoluir para MySQL/PostgreSQL gerenciado, Redis e publicação em nuvem."),
     ]
 
 
@@ -650,7 +650,7 @@ def _presentation_blocks() -> list[tuple[str, object]]:
         ("li", "Resultados, evidências e testes."),
         ("li", "Oportunidades de evolução e limitações."),
         ("h2", "Resultados obtidos"),
-        ("p", "O cronograma e gerado a partir de matéria, objetivo, horas e um ou mais assuntos, e persistido no histórico do aluno. O painel administrativo apresenta métricas de usuários e planos. A interface inclui campo editável de matérias/tecnologias com sugestões, bloco de assuntos no mesmo formulário com ate 10 itens, opcao de manter conectado por 30 dias e exclusão de planos."),
+        ("p", "O cronograma é gerado a partir de matéria, objetivo, horas e um ou mais assuntos, e persistido no histórico do aluno. O painel administrativo apresenta métricas de usuários e planos. A interface inclui campo editável de matérias/tecnologias com sugestões, bloco de assuntos no mesmo formulário com até 10 itens, opção de manter conectado por 30 dias e exclusão de planos."),
         ("h2", "Oportunidades de evolução"),
         ("li", "Autenticação federada (OAuth/SSO) e recuperação de senha por e-mail."),
         ("li", "Banco de dados gerenciado, backups e migrações versionadas."),
@@ -662,16 +662,16 @@ def _presentation_blocks() -> list[tuple[str, object]]:
 def _delivery_blocks() -> list[tuple[str, object]]:
     return [
         ("h2", "Checklist de entrega no AVA"),
-        ("li", "Link da aplicação publicada: a publicação externa está pendente de decisão/conta (opções documentadas: tunnel temporário cloudflared, Render, Railway, PythonAnywhere ou Docker)."),
-        ("li", "Link do repositório: repositório local inicializado com git (commits 8fa9bcc e 6119cc9); publicação em GitHub pendente."),
+        ("li", "Link da aplicação publicada no Render: https://organizador-estudos-ia.onrender.com (plano free; SQLite em disco efêmero)."),
+("li", "Link do repositório no GitHub: https://github.com/alexandre9710/organizador-estudos-ia (repositório público)."),
         ("li", "Documento técnico PDF: este arquivo, no nome exigido seunomecompleto_desafiosprint08.pdf, contendo planejamento, arquitetura, tecnologias, evidências, testes e conclusões."),
         ("li", "Apresentação: deck apresentação.html e este relatório."),
         ("h2", "Como executar localmente"),
         ("li", "Python 3.10+; criar venv, instalar requirements, configurar .env (chaves opcionais) e executar python app.py."),
         ("li", "Abrir http://127.0.0.1:5000, criar conta com aceite LGPD e gerar o primeiro plano."),
-        ("li", "Testes: python3 -m pytest -q (41 passed)."),
+        ("li", "Testes: python3 -m pytest -q (42 passed)."),
         ("h2", "Transparência final"),
-        ("p", "Não ha URL publica fictícia declarada. A demo local e o fallback foram explicitamente marcados; a chave de IA e a publicação exigem ações do aluno/ambiente."),
+        ("p", "As URLs acima são reais e públicas. A demo local e o fallback são explicitamente marcados; a chave de IA é opcional e a publicação no Render já foi feita."),
     ]
 
 
