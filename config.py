@@ -33,7 +33,7 @@ class Config:
 
     _env_secret = os.environ.get("SECRET_KEY", "").strip()
     if not _env_secret:
-        logger.warning("SECRET_KEY nao definida no ambiente; usando chave efemera para esta instancia.")
+        logger.warning("SECRET_KEY não definida no ambiente; usando chave efêmera para esta instância.")
         _env_secret = secrets.token_hex(32)
     SECRET_KEY: str = _env_secret
 

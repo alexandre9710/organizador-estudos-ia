@@ -3,7 +3,7 @@ import logging
 from flask import Flask
 from werkzeug.security import generate_password_hash
 
-from db import create_connection, init_db
+from db import DatabaseIntegrityError, create_connection, init_db
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ def seed_admin(app: Flask) -> bool:
     name = (app.config.get("ADMIN_NAME") or "Administrador").strip()
 
     if not email or not password:
-        logger.info("ADMIN_EMAIL ou ADMIN_PASSWORD nao definidos; seed de admin ignorado.")
+        logger.info("ADMIN_EMAIL ou ADMIN_PASSWORD não definidos; seed de admin ignorado.")
         return False
 
     conn = create_connection(app)
@@ -25,11 +25,17 @@ def seed_admin(app: Flask) -> bool:
         if cursor.fetchone():
             return False
         senha_hash = generate_password_hash(password)
-        cursor.execute(
-            "INSERT INTO usuarios (nome, email, senha, tipo, aceite_lgpd) VALUES (%s, %s, %s, 'admin', %s)",
-            (name, email, senha_hash, True),
-        )
-        conn.commit()
+        try:
+            cursor.execute(
+                "INSERT INTO usuarios (nome, email, senha, tipo, aceite_lgpd) VALUES (%s, %s, %s, 'admin', %s)",
+                (name, email, senha_hash, True),
+            )
+            conn.commit()
+        except DatabaseIntegrityError:
+            # Dois workers podem iniciar juntos; o segundo encontra o admin criado pelo primeiro.
+            conn.rollback()
+            logger.warning("Administrador já existe; criação concorrente ignorada.")
+            return False
         logger.info("Administrador inicial criado com sucesso.")
         return True
     finally:
@@ -43,4 +49,4 @@ if __name__ == "__main__":
     application = create_app()
     init_db(application)
     created = seed_admin(application)
-    print("Admin criado." if created else "Admin ja existente ou variaveis ADMIN_EMAIL/ADMIN_PASSWORD ausentes.")
+    print("Admin criado." if created else "Admin já existente ou variáveis ADMIN_EMAIL/ADMIN_PASSWORD ausentes.")
