@@ -33,6 +33,17 @@ class Config:
 
     _env_secret = os.environ.get("SECRET_KEY", "").strip()
     if not _env_secret:
+        # Em servidores com mais de um worker, uma chave efêmera por processo
+        # invalida a sessão logo após o login. Se o admin estiver configurado,
+        # reutiliza sua senha como chave estável (demo; em produção definir
+        # SECRET_KEY explicitamente).
+        _env_secret = os.environ.get("ADMIN_PASSWORD", "").strip()
+        if _env_secret:
+            logger.warning(
+                "SECRET_KEY não definida; usando ADMIN_PASSWORD para manter "
+                "sessões estáveis entre workers."
+            )
+    if not _env_secret:
         logger.warning("SECRET_KEY não definida no ambiente; usando chave efêmera para esta instância.")
         _env_secret = secrets.token_hex(32)
     SECRET_KEY: str = _env_secret
